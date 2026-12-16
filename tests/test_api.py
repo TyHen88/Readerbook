@@ -81,3 +81,9 @@ def test_pipeline_ocr_correct_and_rerun(tmp_path, monkeypatch):
     assert client.get(f"/books/{key}/pages/1").json()["text"] == "fixed"
     assert client.get(f"/books/{key}/pages/1/pdf").content.startswith(b"%PDF")
     assert client.get(f"/books/{key}/pages/9").status_code == 404
+
+
+def test_serves_web(tmp_path):
+    client = TestClient(main.app)
+    assert "Readerbook" in client.get("/").text
+    assert client.get("/web/app.mjs").status_code == 200

@@ -19,6 +19,8 @@ MAX_PAGES = 300
 LANGS = {"en", "km"}
 
 app = FastAPI(title="Readerbook")
+WEB = Path(__file__).resolve().parent.parent / "web"
+
 store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
 engine = TesseractEngine()
 
@@ -108,3 +110,14 @@ def page_pdf(key: str, number: int):
     if not data:
         raise HTTPException(404, "Page not found.")
     return Response(data, media_type="application/pdf")
+
+
+from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+app.mount("/web", StaticFiles(directory=WEB), name="web")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(WEB / "index.html")
