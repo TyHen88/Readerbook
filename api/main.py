@@ -1,15 +1,18 @@
 """FastAPI app. Phase 1: upload + split + progress. OCR/audio come next."""
+import asyncio
 import io
 import json
 import os
+import time
 from pathlib import Path
 
-from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Request, FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from splitter import split_pdf
 
 from .ids import new_secret_key
+from .limits import RateLimiter, delete_expired
 from worker import pipeline
 from worker.ocr import TesseractEngine
 from worker.tts import default_voice
@@ -26,11 +29,15 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
 engine = TesseractEngine()
 voice = default_voice()
+limiter = RateLimiter()
 
 
 @app.post("/books")
-async def upload_book(background: BackgroundTasks, file: UploadFile = File(...), lang: str = Form(...),
+async def upload_book(request: Request, background: BackgroundTasks, file: UploadFile = File(...), lang: str = Form(...),
                       confirm_rights: bool = Form(...)):
+    who = request.client.host if request.client else "unknown"
+    if not limiter.allow(who):
+        raise HTTPException(429, "Too many uploads. Please try again in an hour.")
     if lang not in LANGS:
         raise HTTPException(400, "Language must be en or km.")
     if not confirm_rights:
@@ -51,9 +58,25 @@ async def upload_book(background: BackgroundTasks, file: UploadFile = File(...),
     store.put(f"_incoming/{key}.pdf", data)
     book = split_pdf.split(tmp_pdf, store.root / key, Path(file.filename or "book").stem)
     tmp_pdf.unlink(missing_ok=True)
-    store.put(f"{key}/meta.json", json.dumps({"lang": lang}).encode())
+    store.put(f"{key}/meta.json", json.dumps({"lang": lang, "created": time.time()}).encode())
     background.add_task(lambda: pipeline.process_book(store, key, engine, voice))
     return {"key": key, "id": book["id"], "pages": book["page_count"]}
+
+
+@app.delete("/books/{key}")
+def delete_book(key: str):
+    _book(key)
+    store.delete_prefix(key)
+    return {"deleted": True}
+
+
+@app.on_event("startup")
+async def start_cleanup():
+    async def loop():
+        while True:
+            delete_expired(store)
+            await asyncio.sleep(3600)
+    asyncio.create_task(loop())
 
 
 @app.get("/books/{key}")
@@ -152,3 +175,8 @@ app.mount("/web", StaticFiles(directory=WEB), name="web")
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/removal", include_in_schema=False)
+def removal():
+    return FileResponse(WEB / "removal.html")

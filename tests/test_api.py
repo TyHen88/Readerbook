@@ -130,3 +130,39 @@ def test_page_image_and_manifest(tmp_path, monkeypatch):
     r = client.get(f"/books/{key}/pages/1/image")
     assert r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
     assert client.get("/web/manifest.webmanifest").status_code == 200
+
+
+def test_rate_limit_and_cleanup_and_delete(tmp_path, monkeypatch):
+    from api.limits import RateLimiter, delete_expired
+    now = [0]
+    rl = RateLimiter(per_hour=2, clock=lambda: now[0])
+    assert rl.allow("a") and rl.allow("a") and not rl.allow("a") and rl.allow("b")
+    now[0] = 3601
+    assert rl.allow("a")
+
+    store = LocalStore(tmp_path)
+    monkeypatch.setattr(main, "store", store)
+    monkeypatch.setattr(main, "engine", FakeEngine(95))
+    monkeypatch.setattr(main, "voice", FakeVoice())
+    monkeypatch.setattr(main, "limiter", RateLimiter(per_hour=2))
+    client = TestClient(main.app)
+    up = lambda: client.post("/books", data={"lang": "en", "confirm_rights": "true"},
+                             files={"file": ("b.pdf", pdf(1), "application/pdf")})
+    k1, k2 = up().json()["key"], up().json()["key"]
+    assert up().status_code == 429
+    assert client.delete(f"/books/{k1}").status_code == 200
+    assert client.get(f"/books/{k1}").status_code == 404
+    import time
+    assert delete_expired(store, now=time.time()) == 0
+    assert delete_expired(store, now=time.time() + 25 * 3600) == 1
+    assert client.get(f"/books/{k2}").status_code == 404
+    assert client.get("/removal").status_code == 200
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def fresh_limiter(monkeypatch):
+    from api.limits import RateLimiter
+    monkeypatch.setattr(main, "limiter", RateLimiter(per_hour=100))

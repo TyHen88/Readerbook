@@ -27,10 +27,17 @@ function route() {
 function library() {
   const books = lib();
   app.innerHTML = `<h1>Books</h1><p><a class="btn" href="#/upload">+ Upload a book</a></p>
-   <div class="books">${books.map((b) => `<a class="card book" href="#/read/${b.key}/1">
+   <div class="books">${books.map((b) => `<div class="card book"><a class="book" href="#/read/${b.key}/1">
    <strong>${esc(b.name)}</strong><br><span class="tag">${b.lang === "en" ? "Read &amp; listen" : "Read only"}</span>
-   <p class="muted">${b.pages} pages</p></a>`).join("") || '<p class="muted">No books yet on this device.</p>'}</div>`;
+   <p class="muted">${b.pages} pages</p></a><button class="ghost" data-del="${b.key}">Delete</button></div>`).join("") || '<p class="muted">No books yet on this device.</p>'}</div>`;
 }
+
+document.addEventListener("click", async (e) => {
+  const key = e.target.dataset?.del;
+  if (!key || !confirm("Delete this book?")) return;
+  try { await api(`/books/${key}`, { method: "DELETE" }); } catch {}
+  saveLib(lib().filter((b) => b.key !== key)); library();
+});
 
 function upload() {
   app.innerHTML = `<nav><a href="#/">&larr; Books</a></nav><h1>Upload a book</h1>
@@ -41,7 +48,7 @@ function upload() {
     <option value="km">Khmer (text only)</option></select></label>
    <label><input type="checkbox" name="confirm_rights" value="true" required>
     I confirm I may use this book.</label>
-   <p class="muted">Up to 150 MB and 300 pages. Files are deleted after 24 hours.</p>
+   <p class="muted">Up to 150 MB and 300 pages. Files are deleted after 24 hours. Only upload books you have the right to use. <a href="/removal">Request removal</a></p>
    <button>Upload</button> <span id="msg" class="err"></span></form>`;
   const f = document.getElementById("f");
   f.file.addEventListener("change", () => (document.getElementById("fname").textContent = f.file.files[0]?.name || "Tap to choose a PDF"));
