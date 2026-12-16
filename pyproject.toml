@@ -4,7 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi", "uvicorn", "python-multipart",
-  "pikepdf", "pypdfium2", "pillow",
+  "pikepdf", "pypdfium2", "pillow", "pyphen",
 ]
 
 [project.optional-dependencies]

@@ -13,8 +13,8 @@ from splitter import split_pdf
 
 from .ids import new_secret_key
 from .limits import RateLimiter, delete_expired
-from worker import pipeline
-from worker.ocr import TesseractEngine
+from worker import pipeline, syllables
+from worker.ocr import DemoEngine, TesseractEngine
 from worker.tts import default_voice
 
 from .storage import LocalStore
@@ -27,7 +27,7 @@ app = FastAPI(title="Readerbook")
 WEB = Path(__file__).resolve().parent.parent / "web"
 
 store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
-engine = TesseractEngine()
+engine = DemoEngine() if os.environ.get("READERBOOK_OCR") == "demo" else TesseractEngine()
 voice = default_voice()
 limiter = RateLimiter()
 
@@ -91,8 +91,9 @@ def book_progress(key: str):
     pages = []
     for p in book["pages"]:
         raw = store.get(pipeline.page_key(key, p["number"]))
-        state = json.loads(raw)["status"] if raw else "waiting"
-        pages.append({"number": p["number"], "id": p["id"],
+        info = json.loads(raw) if raw else {}
+        state = info.get("status", "waiting")
+        pages.append({"number": p["number"], "id": p["id"], "audio": bool(info.get("audio")),
                       "status": state if p["status"] == "done" else "failed"})
     return {**json.loads(meta), "id": book["id"], "pages": pages}
 
@@ -111,7 +112,9 @@ def get_page(key: str, number: int):
     raw = store.get(pipeline.page_key(key, number))
     if raw is None:
         raise HTTPException(404, "Page is not ready yet.")
-    return json.loads(raw)
+    page = json.loads(raw)
+    page["tokens"] = syllables.tokens(page.get("text", ""), page.get("lang", "en"))
+    return page
 
 
 class Correction(BaseModel):

@@ -85,7 +85,7 @@ def test_pipeline_ocr_correct_and_rerun(tmp_path, monkeypatch):
 
 def test_serves_web(tmp_path):
     client = TestClient(main.app)
-    assert "Readerbook" in client.get("/").text
+    assert "PageVoice" in client.get("/").text
     assert client.get("/web/app.mjs").status_code == 200
 
 
@@ -166,3 +166,11 @@ import pytest  # noqa: E402
 def fresh_limiter(monkeypatch):
     from api.limits import RateLimiter
     monkeypatch.setattr(main, "limiter", RateLimiter(per_hour=100))
+
+
+def test_tokens_have_syllables():
+    from worker.syllables import tokens
+    t = tokens("An example, cat", "en")
+    assert [x["t"] for x in t] == ["An", "example,", "cat"]
+    assert t[1]["syl"] == "/ex.am.ple/" and t[0]["syl"] == "" and t[2]["syl"] == ""
+    assert tokens("សៀវភៅ", "km")[0]["syl"] == ""

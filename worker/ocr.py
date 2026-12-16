@@ -37,3 +37,19 @@ class TesseractEngine:
         text = "\n".join(" ".join(w) for w in lines.values())
         mean = sum(w["conf"] for w in words) / len(words) if words else 0.0
         return OcrResult(text, mean, words)
+
+
+class DemoEngine:
+    """Local demo without Tesseract: sample text; every 4th page is 'unclear'."""
+    SAMPLES = [
+        "This example is important. Every morning, beautiful birds sing.",
+        "The children open their books and read aloud.",
+        "A garden needs water, sunlight and patience.",
+        "The little river runs beside the vi1lage.",
+    ]
+    count = 0
+
+    def read(self, image, lang):
+        i = DemoEngine.count
+        DemoEngine.count += 1
+        return OcrResult(self.SAMPLES[i % 4], 50 if i % 4 == 3 else 95, [])
