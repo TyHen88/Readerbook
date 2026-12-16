@@ -53,3 +53,31 @@ def test_rejects(tmp_path, monkeypatch):
     f = {"file": ("a.pdf", pdf(1), "application/pdf")}
     assert client.post("/books", data={"lang": "fr", "confirm_rights": "true"}, files=f).status_code == 400
     assert client.post("/books", data={"lang": "en", "confirm_rights": "false"}, files=f).status_code == 400
+
+
+class FakeEngine:
+    def __init__(self, conf):
+        self.conf = conf
+
+    def read(self, image, lang):
+        from worker.ocr import OcrResult
+        return OcrResult("hello world", self.conf, [])
+
+
+def test_pipeline_ocr_correct_and_rerun(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "store", LocalStore(tmp_path))
+    monkeypatch.setattr(main, "engine", FakeEngine(50))  # low = unclear
+    client = TestClient(main.app)
+    key = client.post("/books", data={"lang": "en", "confirm_rights": "true"},
+                      files={"file": ("b.pdf", pdf(2), "application/pdf")}).json()["key"]
+    pages = client.get(f"/books/{key}").json()["pages"]
+    assert [p["status"] for p in pages] == ["unclear", "unclear"]
+    page = client.get(f"/books/{key}/pages/1").json()
+    assert page["text"] == "hello world" and page["lang"] == "en"
+    fixed = client.put(f"/books/{key}/pages/1/text", json={"text": "fixed"}).json()
+    assert fixed["status"] == "done" and fixed["corrected"]
+    # rerun skips finished pages and keeps the correction
+    main.pipeline.process_book(main.store, key, FakeEngine(99))
+    assert client.get(f"/books/{key}/pages/1").json()["text"] == "fixed"
+    assert client.get(f"/books/{key}/pages/1/pdf").content.startswith(b"%PDF")
+    assert client.get(f"/books/{key}/pages/9").status_code == 404

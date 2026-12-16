@@ -1,0 +1,62 @@
+"""Per-page steps. Every step skips work already done."""
+import json
+
+import pypdfium2 as pdfium
+
+from api.ids import page_id
+from api.storage import Store
+
+from .ocr import UNCLEAR_BELOW, Engine
+
+
+def page_key(key: str, number: int) -> str:
+    return f"{key}/p{number:04d}.json"
+
+
+def page_image(pdf_bytes: bytes, dpi: int = 200):
+    doc = pdfium.PdfDocument(pdf_bytes)
+    try:
+        return doc[0].render(scale=dpi / 72).to_pil().convert("RGB")
+    finally:
+        doc.close()
+
+
+def process_page(store: Store, key: str, book: dict, number: int,
+                 engine: Engine, lang: str, force: bool = False) -> dict:
+    out = page_key(key, number)
+    if not force and (old := store.get(out)):
+        return json.loads(old)
+    record = next(p for p in book["pages"] if p["number"] == number)
+    pdf = store.get(f"{key}/{book['id']}/{record['file']}")
+    result = {"id": page_id(book["id"], number), "number": number, "lang": lang}
+    if pdf is None:
+        result.update(status="failed", error="page file missing")
+    else:
+        try:
+            ocr = engine.read(page_image(pdf), lang)
+            result.update(text=ocr.text, confidence=round(ocr.confidence, 1),
+                          words=ocr.words, corrected=False,
+                          status="unclear" if ocr.confidence < UNCLEAR_BELOW else "done")
+        except Exception as error:  # one page must not stop the book
+            result.update(status="failed", error=str(error))
+    store.put(out, json.dumps(result).encode())
+    return result
+
+
+def save_correction(store: Store, key: str, number: int, text: str) -> dict:
+    raw = store.get(page_key(key, number))
+    if raw is None:
+        raise KeyError(number)
+    result = json.loads(raw)
+    result.update(text=text, corrected=True, status="done")
+    store.put(page_key(key, number), json.dumps(result).encode())
+    return result
+
+
+def process_book(store: Store, key: str, engine: Engine) -> None:
+    meta = json.loads(store.get(f"{key}/meta.json"))
+    folder = next(p for p in (store.root / key).iterdir() if p.is_dir())
+    book = json.loads((folder / "book.json").read_text())
+    for record in book["pages"]:
+        if record["status"] == "done":
+            process_page(store, key, book, record["number"], engine, meta["lang"])

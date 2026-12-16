@@ -3,11 +3,15 @@ import json
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
 from splitter import split_pdf
 
 from .ids import new_secret_key
+from worker import pipeline
+from worker.ocr import TesseractEngine
+
 from .storage import LocalStore
 
 MAX_BYTES = 150 * 1024 * 1024
@@ -16,10 +20,11 @@ LANGS = {"en", "km"}
 
 app = FastAPI(title="Readerbook")
 store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
+engine = TesseractEngine()
 
 
 @app.post("/books")
-async def upload_book(file: UploadFile = File(...), lang: str = Form(...),
+async def upload_book(background: BackgroundTasks, file: UploadFile = File(...), lang: str = Form(...),
                       confirm_rights: bool = Form(...)):
     if lang not in LANGS:
         raise HTTPException(400, "Language must be en or km.")
@@ -42,6 +47,7 @@ async def upload_book(file: UploadFile = File(...), lang: str = Form(...),
     book = split_pdf.split(tmp_pdf, store.root / key, Path(file.filename or "book").stem)
     tmp_pdf.unlink(missing_ok=True)
     store.put(f"{key}/meta.json", json.dumps({"lang": lang}).encode())
+    background.add_task(lambda: pipeline.process_book(store, key, engine))
     return {"key": key, "id": book["id"], "pages": book["page_count"]}
 
 
@@ -54,4 +60,51 @@ def book_progress(key: str):
     if not folders:
         raise HTTPException(404, "Book not found.")
     book = json.loads((folders[0] / "book.json").read_text())
-    return {**json.loads(meta), "id": book["id"], "pages": book["pages"]}
+    pages = []
+    for p in book["pages"]:
+        raw = store.get(pipeline.page_key(key, p["number"]))
+        state = json.loads(raw)["status"] if raw else "waiting"
+        pages.append({"number": p["number"], "id": p["id"],
+                      "status": state if p["status"] == "done" else "failed"})
+    return {**json.loads(meta), "id": book["id"], "pages": pages}
+
+
+def _book(key: str):
+    meta = store.get(f"{key}/meta.json")
+    folders = [p for p in (store.root / key).iterdir() if p.is_dir()] if meta else []
+    if not folders:
+        raise HTTPException(404, "Book not found.")
+    return json.loads(meta), json.loads((folders[0] / "book.json").read_text())
+
+
+@app.get("/books/{key}/pages/{number}")
+def get_page(key: str, number: int):
+    _book(key)
+    raw = store.get(pipeline.page_key(key, number))
+    if raw is None:
+        raise HTTPException(404, "Page is not ready yet.")
+    return json.loads(raw)
+
+
+class Correction(BaseModel):
+    text: str
+
+
+@app.put("/books/{key}/pages/{number}/text")
+def correct_page(key: str, number: int, body: Correction):
+    _book(key)
+    try:
+        return pipeline.save_correction(store, key, number, body.text)
+    except KeyError:
+        raise HTTPException(404, "Page is not ready yet.")
+
+
+@app.get("/books/{key}/pages/{number}/pdf")
+def page_pdf(key: str, number: int):
+    from fastapi.responses import Response
+    _, book = _book(key)
+    rec = next((p for p in book["pages"] if p["number"] == number), None)
+    data = rec and store.get(f"{key}/{book['id']}/{rec['file']}")
+    if not data:
+        raise HTTPException(404, "Page not found.")
+    return Response(data, media_type="application/pdf")

@@ -16,4 +16,4 @@ pythonpath = [".", "splitter"]
 testpaths = ["tests", "splitter"]
 
 [tool.setuptools]
-packages = ["api", "splitter"]
+packages = ["api", "splitter", "worker"]
