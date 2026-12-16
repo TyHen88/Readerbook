@@ -1,0 +1,19 @@
+[project]
+name = "readerbook"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn", "python-multipart",
+  "pikepdf", "pypdfium2", "pillow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+ocr = ["pytesseract", "opencv-python-headless"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "splitter"]
+testpaths = ["tests", "splitter"]
+
+[tool.setuptools]
+packages = ["api", "splitter"]
