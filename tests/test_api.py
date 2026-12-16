@@ -118,3 +118,15 @@ def test_audio_and_timings(tmp_path, monkeypatch):
     km = client.post("/books", data={"lang": "km", "confirm_rights": "true"},
                      files={"file": ("k.pdf", pdf(1), "application/pdf")}).json()["key"]
     assert not client.get(f"/books/{km}/pages/1").json().get("audio")
+
+
+def test_page_image_and_manifest(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "store", LocalStore(tmp_path))
+    monkeypatch.setattr(main, "engine", FakeEngine(95))
+    monkeypatch.setattr(main, "voice", FakeVoice())
+    client = TestClient(main.app)
+    key = client.post("/books", data={"lang": "en", "confirm_rights": "true"},
+                      files={"file": ("b.pdf", pdf(1), "application/pdf")}).json()["key"]
+    r = client.get(f"/books/{key}/pages/1/image")
+    assert r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
+    assert client.get("/web/manifest.webmanifest").status_code == 200

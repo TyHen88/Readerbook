@@ -1,0 +1,3 @@
+{"name":"Readerbook","short_name":"Readerbook","start_url":"/","display":"standalone",
+"background_color":"#dbe2ff","theme_color":"#4b3fd6",
+"icons":[{"src":"/web/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

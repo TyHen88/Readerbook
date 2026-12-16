@@ -1,4 +1,5 @@
 """FastAPI app. Phase 1: upload + split + progress. OCR/audio come next."""
+import io
 import json
 import os
 from pathlib import Path
@@ -114,6 +115,21 @@ def page_audio(key: str, number: int):
     if data is None:
         raise HTTPException(404, "No audio for this page.")
     return Response(data, media_type="audio/wav")
+
+
+@app.get("/books/{key}/pages/{number}/image")
+def page_image(key: str, number: int):
+    """PNG of the page, because phone browsers cannot show PDFs inline."""
+    from fastapi.responses import Response
+    _, book = _book(key)
+    rec = next((p for p in book["pages"] if p["number"] == number), None)
+    data = rec and store.get(f"{key}/{book['id']}/{rec['file']}")
+    if not data:
+        raise HTTPException(404, "Page not found.")
+    out = io.BytesIO()
+    pipeline.page_image(data, dpi=110).save(out, "PNG", optimize=True)
+    return Response(out.getvalue(), media_type="image/png",
+                    headers={"Cache-Control": "private, max-age=3600"})
 
 
 @app.get("/books/{key}/pages/{number}/pdf")

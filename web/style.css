@@ -29,3 +29,25 @@ textarea{min-height:140px}
 .strip button.unclear{background:var(--warn)}
 nav a{color:var(--accent);font-weight:600}
 .words .now{background:var(--accent);color:#fff}
+
+/* mobile */
+html{-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ -webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:8px}
+select,textarea,input{font-size:16px} /* stops iOS zoom on focus */
+.pageimg img{display:block;width:100%;height:auto}
+nav a{display:inline-flex;align-items:center;min-height:48px}
+.words span{display:inline-block;padding:6px 3px;margin:-2px 0}  /* easy tap targets */
+.strip{-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.strip button{min-width:48px;scroll-snap-align:center}
+audio{height:48px}
+@media(max-width:600px){
+ main{padding:12px 12px 90px}h1{font-size:22px}
+ .card{padding:14px;border-radius:16px}
+ .words{font-size:21px}
+ .books{grid-template-columns:repeat(2,1fr)}
+ .pager{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px)}
+ .pager button{flex:0 0 auto}
+}

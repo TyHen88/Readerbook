@@ -89,7 +89,7 @@ async function reader(key, n) {
   let i = -1;
   const words = text.split(/(\s+)/).map((w) => (/\S/.test(w) ? `<span data-i="${++i}">${esc(w)}</span>` : esc(w))).join("");
   app.innerHTML = `<nav><a href="#/">&larr; Books</a></nav>
-   <div class="reader"><div class="pageimg card"><embed src="/books/${key}/pages/${n}/pdf#toolbar=0" type="application/pdf"></div>
+   <div class="reader"><div class="pageimg card"><a href="/books/${key}/pages/${n}/pdf" target="_blank" aria-label="Open page ${n} as PDF"><img alt="Scanned page ${n}" src="/books/${key}/pages/${n}/image"></a></div>
    <div class="card">${!page ? '<p class="muted">This page is still being read…</p>' : `
     ${page.status === "unclear" ? '<p class="err">This page is unclear. Please check the text.</p>' : ""}
     ${page.status === "failed" ? `<p class="err">Could not read this page. ${esc(page.error)}</p>` : ""}
@@ -98,11 +98,20 @@ async function reader(key, n) {
     <div class="words" lang="${book.lang}" id="words">${words}</div>
     <details><summary>Fix the text</summary><textarea id="t">${esc(text)}</textarea>
      <button id="save">Save</button> <span id="s" class="muted"></span></details>`}
-   <p><button class="ghost" ${n < 2 ? "disabled" : ""} onclick="location.hash='${go(n - 1)}'">‹ Prev</button>
+   <p class="pager"><button class="ghost" ${n < 2 ? "disabled" : ""} onclick="location.hash='${go(n - 1)}'">‹ Prev</button>
       Page ${n} / ${total}
       <button class="ghost" ${n >= total ? "disabled" : ""} onclick="location.hash='${go(n + 1)}'">Next ›</button></p></div></div>
    <div class="strip">${book.pages.map((p) => `<button class="${p.number === n ? "cur" : p.status === "unclear" ? "unclear" : "ghost"}"
      onclick="location.hash='${go(p.number)}'">${p.number}</button>`).join("")}</div>`;
+  let x0 = null;
+  const pane = app.querySelector(".reader");
+  pane.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  pane.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 80) { const t = n + (dx < 0 ? 1 : -1); if (t >= 1 && t <= total) location.hash = go(t); }
+  }, { passive: true });
+  window.scrollTo(0, 0);
   const w = document.getElementById("words");
   if (w && book.lang === "en") w.addEventListener("click", (e) => {
     if (e.target.tagName !== "SPAN") return;
