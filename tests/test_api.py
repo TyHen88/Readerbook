@@ -87,3 +87,34 @@ def test_serves_web(tmp_path):
     client = TestClient(main.app)
     assert "Readerbook" in client.get("/").text
     assert client.get("/web/app.mjs").status_code == 200
+
+
+class FakeVoice:
+    def synthesize(self, text):
+        import struct, wave
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+            w.writeframes(struct.pack("<h", 0) * 16000)
+        return out.getvalue(), 2.0
+
+
+def test_audio_and_timings(tmp_path, monkeypatch):
+    from worker.tts import word_timings
+    t = word_timings("hello big world", 3.0)
+    assert [w["text"] for w in t] == ["hello", "big", "world"]
+    assert t[0]["start"] == 0 and abs(t[-1]["end"] - 3.0) < 0.01
+    monkeypatch.setattr(main, "store", LocalStore(tmp_path))
+    monkeypatch.setattr(main, "engine", FakeEngine(95))
+    monkeypatch.setattr(main, "voice", FakeVoice())
+    client = TestClient(main.app)
+    key = client.post("/books", data={"lang": "en", "confirm_rights": "true"},
+                      files={"file": ("b.pdf", pdf(1), "application/pdf")}).json()["key"]
+    page = client.get(f"/books/{key}/pages/1").json()
+    assert page["audio"] and len(page["timings"]) == 2
+    assert client.get(f"/books/{key}/pages/1/audio").content[:4] == b"RIFF"
+    client.put(f"/books/{key}/pages/1/text", json={"text": "one two three"})
+    assert len(client.get(f"/books/{key}/pages/1").json()["timings"]) == 3
+    km = client.post("/books", data={"lang": "km", "confirm_rights": "true"},
+                     files={"file": ("k.pdf", pdf(1), "application/pdf")}).json()["key"]
+    assert not client.get(f"/books/{km}/pages/1").json().get("audio")

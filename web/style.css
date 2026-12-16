@@ -28,3 +28,4 @@ textarea{min-height:140px}
 .strip button.cur{background:var(--ink)}
 .strip button.unclear{background:var(--warn)}
 nav a{color:var(--accent);font-weight:600}
+.words .now{background:var(--accent);color:#fff}

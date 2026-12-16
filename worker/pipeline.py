@@ -7,6 +7,7 @@ from api.ids import page_id
 from api.storage import Store
 
 from .ocr import UNCLEAR_BELOW, Engine
+from .tts import Voice, word_timings
 
 
 def page_key(key: str, number: int) -> str:
@@ -53,10 +54,38 @@ def save_correction(store: Store, key: str, number: int, text: str) -> dict:
     return result
 
 
-def process_book(store: Store, key: str, engine: Engine) -> None:
+def process_book(store: Store, key: str, engine: Engine, voice: Voice | None = None) -> None:
     meta = json.loads(store.get(f"{key}/meta.json"))
     folder = next(p for p in (store.root / key).iterdir() if p.is_dir())
     book = json.loads((folder / "book.json").read_text())
     for record in book["pages"]:
         if record["status"] == "done":
             process_page(store, key, book, record["number"], engine, meta["lang"])
+            if voice is not None:
+                make_audio(store, key, record["number"], voice)
+
+
+def audio_key(key: str, number: int) -> str:
+    return f"{key}/p{number:04d}.wav"
+
+
+def make_audio(store: Store, key: str, number: int, voice: Voice,
+               force: bool = False) -> dict:
+    """English pages only. Unclear pages wait until someone corrects them."""
+    raw = store.get(page_key(key, number))
+    if raw is None:
+        raise KeyError(number)
+    result = json.loads(raw)
+    if result["lang"] != "en" or result["status"] not in ("done",) or not result.get("text", "").strip():
+        return result
+    if not force and result.get("audio") and store.exists(audio_key(key, number)):
+        return result
+    try:
+        wav, seconds = voice.synthesize(result["text"])
+        store.put(audio_key(key, number), wav)
+        result.update(audio=True, duration=round(seconds, 2),
+                      timings=word_timings(result["text"], seconds))
+    except Exception as error:
+        result.update(audio=False, audio_error=str(error))
+    store.put(page_key(key, number), json.dumps(result).encode())
+    return result

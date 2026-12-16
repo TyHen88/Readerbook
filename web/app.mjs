@@ -86,12 +86,15 @@ async function reader(key, n) {
   try { page = await (await api(`/books/${key}/pages/${n}`)).json(); } catch {}
   const go = (i) => `#/read/${key}/${i}`;
   const text = page?.text ?? "";
-  const words = text.split(/(\s+)/).map((w) => (/\S/.test(w) ? `<span>${esc(w)}</span>` : esc(w))).join("");
+  let i = -1;
+  const words = text.split(/(\s+)/).map((w) => (/\S/.test(w) ? `<span data-i="${++i}">${esc(w)}</span>` : esc(w))).join("");
   app.innerHTML = `<nav><a href="#/">&larr; Books</a></nav>
    <div class="reader"><div class="pageimg card"><embed src="/books/${key}/pages/${n}/pdf#toolbar=0" type="application/pdf"></div>
    <div class="card">${!page ? '<p class="muted">This page is still being read…</p>' : `
     ${page.status === "unclear" ? '<p class="err">This page is unclear. Please check the text.</p>' : ""}
     ${page.status === "failed" ? `<p class="err">Could not read this page. ${esc(page.error)}</p>` : ""}
+    ${page.audio ? `<audio id="au" controls preload="none" src="/books/${key}/pages/${n}/audio" style="width:100%"></audio>` :
+      book.lang === "en" && page.status === "unclear" ? '<p class="muted">Audio is made after you check the text.</p>' : ""}
     <div class="words" lang="${book.lang}" id="words">${words}</div>
     <details><summary>Fix the text</summary><textarea id="t">${esc(text)}</textarea>
      <button id="save">Save</button> <span id="s" class="muted"></span></details>`}
@@ -106,6 +109,19 @@ async function reader(key, n) {
     const u = new SpeechSynthesisUtterance(e.target.textContent.replace(/[^\w'-]/g, ""));
     u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u);
   });
+  const au = document.getElementById("au");
+  if (au && page.timings) {
+    let cur = -1;
+    au.addEventListener("timeupdate", () => {
+      const t = au.currentTime;
+      const idx = page.timings.findIndex((x) => t >= x.start && t < x.end);
+      if (idx === cur) return;
+      w.querySelector(".now")?.classList.remove("now");
+      if (idx >= 0) w.querySelector(`[data-i="${idx}"]`)?.classList.add("now");
+      cur = idx;
+    });
+    au.addEventListener("ended", () => w.querySelector(".now")?.classList.remove("now"));
+  }
   document.getElementById("save")?.addEventListener("click", async () => {
     try {
       await api(`/books/${key}/pages/${n}/text`, { method: "PUT", headers: { "Content-Type": "application/json" },

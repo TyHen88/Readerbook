@@ -9,6 +9,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "httpx"]
+tts = ["kokoro>=0.9", "soundfile", "numpy"]
 ocr = ["pytesseract", "opencv-python-headless"]
 
 [tool.pytest.ini_options]

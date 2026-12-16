@@ -11,6 +11,7 @@ from splitter import split_pdf
 from .ids import new_secret_key
 from worker import pipeline
 from worker.ocr import TesseractEngine
+from worker.tts import default_voice
 
 from .storage import LocalStore
 
@@ -23,6 +24,7 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 
 store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
 engine = TesseractEngine()
+voice = default_voice()
 
 
 @app.post("/books")
@@ -49,7 +51,7 @@ async def upload_book(background: BackgroundTasks, file: UploadFile = File(...),
     book = split_pdf.split(tmp_pdf, store.root / key, Path(file.filename or "book").stem)
     tmp_pdf.unlink(missing_ok=True)
     store.put(f"{key}/meta.json", json.dumps({"lang": lang}).encode())
-    background.add_task(lambda: pipeline.process_book(store, key, engine))
+    background.add_task(lambda: pipeline.process_book(store, key, engine, voice))
     return {"key": key, "id": book["id"], "pages": book["page_count"]}
 
 
@@ -93,12 +95,25 @@ class Correction(BaseModel):
 
 
 @app.put("/books/{key}/pages/{number}/text")
-def correct_page(key: str, number: int, body: Correction):
+def correct_page(key: str, number: int, body: Correction, background: BackgroundTasks):
     _book(key)
     try:
-        return pipeline.save_correction(store, key, number, body.text)
+        result = pipeline.save_correction(store, key, number, body.text)
+        # only this page is redone
+        background.add_task(lambda: pipeline.make_audio(store, key, number, voice, force=True))
+        return result
     except KeyError:
         raise HTTPException(404, "Page is not ready yet.")
+
+
+@app.get("/books/{key}/pages/{number}/audio")
+def page_audio(key: str, number: int):
+    from fastapi.responses import Response
+    _book(key)
+    data = store.get(pipeline.audio_key(key, number))
+    if data is None:
+        raise HTTPException(404, "No audio for this page.")
+    return Response(data, media_type="audio/wav")
 
 
 @app.get("/books/{key}/pages/{number}/pdf")
