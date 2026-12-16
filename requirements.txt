@@ -1,0 +1,6 @@
+fastapi
+python-multipart
+pikepdf
+pypdfium2
+pillow
+pyphen

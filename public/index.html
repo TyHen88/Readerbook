@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PageVoice</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="pv-stage" id="pv-stage">
+    <div class="pv-blob pv-blob--violet" aria-hidden="true"></div>
+    <div class="pv-blob pv-blob--teal" aria-hidden="true"></div>
+    <div class="pv-blob pv-blob--plum" aria-hidden="true"></div>
+
+    <div class="pv-shell">
+      <header class="pv-topbar" id="pv-topbar">
+        <div class="pv-brand">PageVoice</div>
+      </header>
+
+      <!-- Screen 1: Upload -->
+      <main class="pv-upload" id="screen-upload">
+        <h1 class="pv-headline">Turn a scanned book into pages you can hear</h1>
+
+        <div class="pv-preview pv-glass" aria-hidden="true">
+          <div class="pv-scan-page">
+            <div class="pv-scan-line pv-scan-line--90"></div>
+            <div class="pv-scan-line pv-scan-line--75"></div>
+            <div class="pv-scan-line pv-scan-line--85"></div>
+            <div class="pv-scan-line pv-scan-line--60"></div>
+            <div class="pv-scan-line pv-scan-line--80"></div>
+            <div class="pv-scan-line pv-scan-line--70"></div>
+            <div class="pv-scan-beam pv-anim"></div>
+          </div>
+
+          <span class="pv-flow-line pv-anim" aria-hidden="true"></span>
+
+          <div class="pv-preview-out">
+            <div class="pv-preview-en" id="preview-en">
+              <div class="pv-preview-word">example</div>
+              <div class="pv-preview-syl">/ex.am.ple/</div>
+              <div class="pv-wave">
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+                <div class="pv-wave-bar pv-anim"></div>
+              </div>
+            </div>
+            <div class="pv-preview-km" id="preview-km" hidden>
+              <div class="pv-preview-km-word" lang="km">សៀវភៅ</div>
+              <div class="pv-preview-syl">Text only</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-steps">
+          <span class="pv-step-pill">Split</span>
+          <span class="pv-flow-line pv-anim" aria-hidden="true"></span>
+          <span class="pv-step-pill">Read</span>
+          <span class="pv-flow-line pv-anim" id="step-listen-line" aria-hidden="true"></span>
+          <span class="pv-step-pill" id="step-listen-pill">Listen</span>
+        </div>
+
+        <div class="pv-lang-group" role="group" aria-label="Book language">
+          <button type="button" class="pv-lang-btn" id="lang-en" aria-pressed="true">
+            <span class="pv-lang-title">English</span>
+            <span class="pv-lang-desc">Text, audio, syllables</span>
+          </button>
+          <button type="button" class="pv-lang-btn pv-lang-btn--km" id="lang-km" aria-pressed="false">
+            <span class="pv-lang-title">ខ្មែរ</span>
+            <span class="pv-lang-desc">Text only</span>
+          </button>
+        </div>
+
+        <label class="pv-consent">
+          <input type="checkbox" class="pv-consent-box" id="agree-box">
+          <span>I have the right to use this book</span>
+        </label>
+
+        <input type="file" id="pdf-input" accept="application/pdf,.pdf" hidden>
+
+        <button type="button" class="pv-choose-btn" id="choose-btn">
+          <span class="pv-choose-icon">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"></path>
+              <path d="M7 9l5-5 5 5"></path>
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </span>
+          <span>Choose PDF</span>
+        </button>
+
+        <div class="pv-limits">Up to 150 MB and 300 pages. Deleted after 24 hours.</div>
+        <div class="pv-warning" id="upload-warning" role="status"></div>
+      </main>
+
+      <!-- Screen 2: Processing / Pipeline -->
+      <section class="pv-working" id="screen-working" aria-label="Processing book" hidden>
+        <div class="pv-work-summary pv-glass">
+          <div class="pv-ring" id="work-ring" role="progressbar" aria-label="Whole book" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="pv-ring-inner" id="work-pct">0%</div>
+          </div>
+          <div class="pv-work-info">
+            <div class="pv-work-meta" id="work-meta">sample-book.pdf · 50 pages</div>
+            <h2 class="pv-work-title" id="work-title">Uploading your book</h2>
+            <div class="pv-work-eta" id="work-eta" role="status">Estimating time…</div>
+          </div>
+        </div>
+
+        <div class="pv-fly-card pv-glass">
+          <div class="pv-fly-stage" role="img" aria-label="Pages moving out of the book">
+            <div class="pv-sheet pv-sheet--stack-1"></div>
+            <div class="pv-sheet pv-sheet--stack-2"></div>
+            <div class="pv-sheet pv-sheet--stack-3">PDF</div>
+            <div id="work-flying">
+              <div class="pv-sheet pv-fly pv-fly--0" id="fly-0">p0001</div>
+              <div class="pv-sheet pv-fly pv-fly--1" id="fly-1">p0002</div>
+              <div class="pv-sheet pv-fly pv-fly--2" id="fly-2">p0003</div>
+              <div class="pv-sheet pv-fly pv-fly--3" id="fly-3">p0004</div>
+            </div>
+            <div id="work-settled" hidden>
+              <div class="pv-sheet pv-sheet--done-0"></div>
+              <div class="pv-sheet pv-sheet--done-1"></div>
+              <div class="pv-sheet pv-sheet--done-2"></div>
+              <div class="pv-sheet pv-sheet--done-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-stages pv-glass" id="work-stages"></div>
+
+        <div class="pv-tiles-wrap">
+          <div class="pv-tiles" id="work-tiles" role="img" aria-label="0 of 0 pages have text"></div>
+          <div class="pv-legend" id="work-legend"></div>
+        </div>
+
+        <button type="button" class="pv-open-btn" id="work-open" disabled>Waiting for page 1</button>
+      </section>
+
+      <!-- Screen 3: Library -->
+      <section class="pv-books" id="screen-books" aria-label="My library" hidden>
+        <div>
+          <h2 class="pv-books-title">My library</h2>
+          <div class="pv-books-sub">Books on this device. Each one is deleted after 24 hours.</div>
+        </div>
+        <div class="pv-filters" role="group" aria-label="Show books">
+          <button type="button" class="pv-filter-btn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="pv-filter-btn" data-filter="en" aria-pressed="false">English</button>
+          <button type="button" class="pv-filter-btn" data-filter="km" aria-pressed="false">ខ្មែរ</button>
+        </div>
+        <div class="pv-shelf-scroll">
+          <div class="pv-shelf" id="books-shelf"></div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Reader (Phone 1-page + Tablet 2-page spread) -->
+      <section class="pv-reader" id="screen-reader" aria-label="Book reader" hidden>
+        <header class="pv-reader-header">
+          <div class="pv-reader-head-text">
+            <div class="pv-reader-brand">PageVoice</div>
+            <div class="pv-reader-ready" id="reader-ready">0 of 0 pages ready</div>
+          </div>
+          <div class="pv-reader-header-actions">
+            <button type="button" class="pv-pill-btn" id="reader-back">‹ Books</button>
+            <button type="button" class="pv-pill-btn" id="reader-syl-wide" aria-pressed="true" hidden>Syllables</button>
+            <button type="button" class="pv-pill-btn" id="reader-sm-wide" aria-label="Zoom out" hidden>A−</button>
+            <button type="button" class="pv-pill-btn" id="reader-lg-wide" aria-label="Zoom in" hidden>A+</button>
+          </div>
+        </header>
+
+        <div class="pv-reader-tools" id="reader-tools-phone">
+          <button type="button" class="pv-pill-btn pv-pill-btn--push" id="reader-syl" aria-pressed="true">Syllables</button>
+          <button type="button" class="pv-pill-btn" id="reader-sm" aria-label="Zoom out">A−</button>
+          <button type="button" class="pv-pill-btn" id="reader-lg" aria-label="Zoom in">A+</button>
+        </div>
+
+        <div class="pv-book-wrap">
+          <div class="pv-book-frame" id="reader-frame">
+            <div class="pv-page-sheet pv-page-sheet--left" id="sheet-left" aria-label="Scanned page"></div>
+            <div class="pv-page-sheet pv-page-sheet--right" id="sheet-right" aria-label="Scanned page" hidden></div>
+          </div>
+        </div>
+
+        <nav class="pv-thumbs" id="reader-thumbs" aria-label="Pages"></nav>
+
+        <footer class="pv-player pv-glass" id="reader-player">
+          <div class="pv-player-track" id="player-bar" role="progressbar" aria-label="Place in page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="pv-player-fill" id="player-fill"></div>
+          </div>
+          <div class="pv-player-row">
+            <button type="button" class="pv-player-word" id="player-word" title="Hear word">
+              <span class="pv-player-word-main" id="player-word-main">Tap a word</span>
+              <span class="pv-player-word-sub" id="player-word-sub"></span>
+            </button>
+            <button type="button" class="pv-player-btn" id="player-prev" aria-label="Previous word">‹</button>
+            <button type="button" class="pv-player-btn pv-player-btn--play" id="player-play">Play</button>
+            <button type="button" class="pv-player-btn" id="player-next" aria-label="Next word">›</button>
+            <button type="button" class="pv-player-btn" id="player-rate" aria-label="Reading speed">1×</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <nav class="pv-tabs pv-glass" id="pv-tabs" aria-label="Steps">
+      <button type="button" class="pv-tab-btn pv-tab-btn--active" id="tab-upload">Upload</button>
+      <button type="button" class="pv-tab-btn" id="tab-books">Books</button>
+    </nav>
+  </div>
+
+  <script type="module" src="/js/app.mjs"></script>
+</body>
+</html>

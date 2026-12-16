@@ -23,19 +23,23 @@ MAX_BYTES = 150 * 1024 * 1024
 MAX_PAGES = 300
 LANGS = {"en", "km"}
 
-app = FastAPI(title="Readerbook")
-WEB = Path(__file__).resolve().parent.parent / "web"
+app = FastAPI(title="PageVoice")
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "public"
+WEB = ROOT / "web"
 
-store = LocalStore(Path(os.environ.get("READERBOOK_DATA", "data")))
+_default_data = "/tmp/pagevoice-data" if os.environ.get("VERCEL") else "data"
+store = LocalStore(Path(os.environ.get("READERBOOK_DATA", _default_data)))
 engine = DemoEngine() if os.environ.get("READERBOOK_OCR") == "demo" else TesseractEngine()
-voice = default_voice()
+voice = None if (os.environ.get("VERCEL") and not os.environ.get("READERBOOK_VOICE")) else default_voice()
 limiter = RateLimiter()
 
 
 @app.post("/books")
 async def upload_book(request: Request, background: BackgroundTasks, file: UploadFile = File(...), lang: str = Form(...),
                       confirm_rights: bool = Form(...)):
-    who = request.client.host if request.client else "unknown"
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    who = forwarded or (request.client.host if request.client else "unknown")
     if not limiter.allow(who):
         raise HTTPException(429, "Too many uploads. Please try again in an hour.")
     if lang not in LANGS:
@@ -72,6 +76,10 @@ def delete_book(key: str):
 
 @app.on_event("startup")
 async def start_cleanup():
+    if os.environ.get("VERCEL"):
+        delete_expired(store)
+        return
+
     async def loop():
         while True:
             delete_expired(store)
@@ -113,7 +121,10 @@ def get_page(key: str, number: int):
     if raw is None:
         raise HTTPException(404, "Page is not ready yet.")
     page = json.loads(raw)
-    page["tokens"] = syllables.tokens(page.get("text", ""), page.get("lang", "en"))
+    page["tokens"] = syllables.tokens(
+        page.get("text", ""), page.get("lang", "en"),
+        None if page.get("corrected") else page.get("words"))
+    page.pop("words", None)
     return page
 
 
@@ -127,7 +138,8 @@ def correct_page(key: str, number: int, body: Correction, background: Background
     try:
         result = pipeline.save_correction(store, key, number, body.text)
         # only this page is redone
-        background.add_task(lambda: pipeline.make_audio(store, key, number, voice, force=True))
+        if voice is not None:
+            background.add_task(lambda: pipeline.make_audio(store, key, number, voice, force=True))
         return result
     except KeyError:
         raise HTTPException(404, "Page is not ready yet.")
@@ -153,7 +165,7 @@ def page_image(key: str, number: int):
     if not data:
         raise HTTPException(404, "Page not found.")
     out = io.BytesIO()
-    pipeline.page_image(data, dpi=110).save(out, "PNG", optimize=True)
+    pipeline.page_image(data, dpi=180).save(out, "PNG", optimize=True)
     return Response(out.getvalue(), media_type="image/png",
                     headers={"Cache-Control": "private, max-age=3600"})
 
@@ -172,12 +184,14 @@ def page_pdf(key: str, number: int):
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
+app.mount("/css", StaticFiles(directory=PUBLIC / "css"), name="css")
+app.mount("/js", StaticFiles(directory=PUBLIC / "js"), name="js")
 app.mount("/web", StaticFiles(directory=WEB), name="web")
 
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(WEB / "index.html")
+    return FileResponse(PUBLIC / "index.html")
 
 
 @app.get("/removal", include_in_schema=False)

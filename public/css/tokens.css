@@ -1,0 +1,76 @@
+/* Design tokens extracted from design-source/StyleGuide.dc.html & Main.dc.html */
+:root {
+  /* Colours */
+  --color-outer: #05081c;
+  --color-night: #0b1030;
+  --color-violet: #4b3fd6;
+  --color-teal: #0f7c8c;
+  --color-plum: #8a2f86;
+  --color-ice: #c4e8ff;
+  --color-ice-dark: #0a1440;
+  --color-ink: #101733;
+  --color-ink-muted: #3d456b;
+  --color-white: #ffffff;
+  --color-subtext: #dbe2ff;
+  --color-warning: #ffe1a8;
+  --color-focus: #7cc8ff;
+  --color-paper: #ece7da;
+  --color-paper-line: #9b9484;
+  --color-paper-ink: #2b2b2b;
+  --color-paper-white: rgba(255, 255, 255, 0.93);
+  --color-scan-beam: #2fb8c6;
+  --color-wave: #5a4be0;
+  --color-ring-inner: #1b2158;
+  --color-ring-track: rgba(255, 255, 255, 0.16);
+  --color-bar-track: rgba(255, 255, 255, 0.18);
+  --color-stage-active: #8f7bff;
+  --color-tile-wait: rgba(255, 255, 255, 0.14);
+  --color-tile-split: #8f7bff;
+  --color-tile-read: #2fb8c6;
+  --color-tile-voice: #c4e8ff;
+  --color-tile-bad: #ffb648;
+  --color-book-frame: #3a2a63;
+  --color-word-pick: #a9dcff;
+  --color-word-low: #d98a00;
+  --color-fix-bg: #fffaf0;
+  --color-fix-border: #9b8f6c;
+  --color-corner-ink: #4a4130;
+  --color-bad-badge-ink: #3a2600;
+  --color-km-note: #4a5275;
+  --color-danger: #e5484d;
+  --cover-violet: linear-gradient(150deg, #6a5cf0, #3a2a9c);
+  --cover-teal: linear-gradient(150deg, #149aaa, #0a5560);
+  --cover-plum: linear-gradient(150deg, #b04aa8, #6a1f66);
+  --cover-amber: linear-gradient(150deg, #c98a2b, #7a4a0c);
+
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.10);
+  --glass-bg-strong: rgba(255, 255, 255, 0.14);
+  --glass-bg-ice: rgba(196, 232, 255, 0.10);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-blur: blur(24px) saturate(160%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(3, 6, 30, 0.35);
+  --ice-shadow: 0 8px 24px rgba(96, 190, 255, 0.35);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-khmer: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+  --font-khmer-only: 'Noto Sans Khmer', sans-serif;
+
+  /* Radii */
+  --radius-sheet: 10px;
+  --radius-card-sm: 18px;
+  --radius-field: 20px;
+  --radius-lang: 22px;
+  --radius-drop: 24px;
+  --radius-panel: 28px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+}

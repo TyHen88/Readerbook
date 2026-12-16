@@ -1,5 +1,6 @@
 """Per-page steps. Every step skips work already done."""
 import json
+import re
 
 import pypdfium2 as pdfium
 
@@ -22,6 +23,18 @@ def page_image(pdf_bytes: bytes, dpi: int = 200):
         doc.close()
 
 
+def extract_pdf_text(pdf_bytes: bytes) -> str:
+    """Return embedded PDF text if present, normalized to clean lines."""
+    doc = pdfium.PdfDocument(pdf_bytes)
+    try:
+        raw = doc[0].get_textpage().get_text_range() or ""
+    finally:
+        doc.close()
+    raw = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\xad\ufeff]", "", raw)
+    lines = [line.strip() for line in raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    return "\n".join(line for line in lines if line)
+
+
 def process_page(store: Store, key: str, book: dict, number: int,
                  engine: Engine, lang: str, force: bool = False) -> dict:
     out = page_key(key, number)
@@ -34,10 +47,15 @@ def process_page(store: Store, key: str, book: dict, number: int,
         result.update(status="failed", error="page file missing")
     else:
         try:
-            ocr = engine.read(page_image(pdf), lang)
-            result.update(text=ocr.text, confidence=round(ocr.confidence, 1),
-                          words=ocr.words, corrected=False,
-                          status="unclear" if ocr.confidence < UNCLEAR_BELOW else "done")
+            embedded = extract_pdf_text(pdf)
+            if embedded:
+                result.update(text=embedded, confidence=95.0, words=[],
+                              corrected=False, status="done")
+            else:
+                ocr = engine.read(page_image(pdf), lang)
+                result.update(text=ocr.text, confidence=round(ocr.confidence, 1),
+                              words=ocr.words, corrected=False,
+                              status="unclear" if ocr.confidence < UNCLEAR_BELOW else "done")
         except Exception as error:  # one page must not stop the book
             result.update(status="failed", error=str(error))
     store.put(out, json.dumps(result).encode())
@@ -58,11 +76,12 @@ def process_book(store: Store, key: str, engine: Engine, voice: Voice | None = N
     meta = json.loads(store.get(f"{key}/meta.json"))
     folder = next(p for p in (store.root / key).iterdir() if p.is_dir())
     book = json.loads((folder / "book.json").read_text())
-    for record in book["pages"]:
-        if record["status"] == "done":
-            process_page(store, key, book, record["number"], engine, meta["lang"])
-            if voice is not None:
-                make_audio(store, key, record["number"], voice)
+    ready = [r for r in book["pages"] if r["status"] == "done"]
+    for record in ready:
+        process_page(store, key, book, record["number"], engine, meta["lang"])
+    if voice is not None:
+        for record in ready:
+            make_audio(store, key, record["number"], voice)
 
 
 def audio_key(key: str, number: int) -> str:
