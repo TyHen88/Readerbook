@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablet pipeline</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&display=swap">
+<style>body{margin:0} a{color:#c4e8ff} a:hover{color:#ffffff}
+@keyframes pv-fly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.72);opacity:0}}
+@keyframes pv-flow{from{background-position:0 0}to{background-position:24px 24px}}
+@keyframes pv-shine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,232,255,.55)}50%{box-shadow:0 0 0 7px rgba(196,232,255,0)}}
+.pv-sheet{position:absolute;border-radius:6px;background:#ece7da;color:#2b2b2b;font:600 10px 'Plus Jakarta Sans',sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;box-sizing:border-box;box-shadow:0 6px 16px rgba(3,6,30,.4)}
+.pv-fly{animation:pv-fly 1.8s ease-in-out infinite;opacity:0}
+@media (prefers-reduced-motion: reduce){.pv-fly,.pv-anim{animation:none !important}.pv-fly{opacity:1;transform:translate(var(--dx),var(--dy))}}
+</style>
+
+<style>body{margin:0;background:#05081c;display:flex;justify-content:center}#root{width:1024px;flex:none}</style></head>
+<body><div id="root"></div><template id="tpl"><div style="width: 1024px; height: 844px; background: #0b1030; position: relative; overflow: hidden; color: #ffffff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif"><div aria-hidden="true" style="position: absolute; left: -80px; top: -60px; width: 420px; height: 420px; border-radius: 50%; background: #4b3fd6; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: 560px; top: 260px; width: 460px; height: 460px; border-radius: 50%; background: #0f7c8c; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: 180px; top: 600px; width: 380px; height: 380px; border-radius: 50%; background: #8a2f86; filter: blur(48px); opacity: 0.75"></div>
+<div style="position: relative; box-sizing: border-box; height: 844px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+ <div style="border-radius: 28px; padding: 20px 28px; display: flex; gap: 24px; align-items: center; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+  <div role="progressbar" aria-label="Whole book" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" style="flex: none; width: 132px; height: 132px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(#c4e8ff {{ pct }}%, rgba(255,255,255,0.16) 0)"><div style="width: 106px; height: 106px; border-radius: 50%; background: #1b2158; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 30px">{{ pct }}%</div></div>
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; color: #dbe2ff">PageVoice · sample-book.pdf · 50 pages</div><h1 style="margin: 0; font-size: 32px">{{ statusTitle }}</h1><div style="font-size: 20px; color: #c4e8ff; font-weight: 600">{{ eta }}</div></div>
+  <div style="font-size: 12px; color: #dbe2ff; max-width: 150px">Demo: sample timings, played 6 times faster</div>
+ </div>
+ <div style="display: flex; align-items: stretch">
+  <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+   <div style="flex: 1; min-width: 0; display: flex; align-items: center">
+    <div style="flex: 1; min-width: 0; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+     <div style="display: flex; align-items: center; gap: 10px"><div class="pv-anim" style="flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1440; background: {{ s.dot }}; animation: {{ s.anim }}">{{ s.mark }}</div><div style="font-size: 16px; font-weight: 600">{{ s.name }}</div></div>
+     <div style="font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums">{{ s.pct }}</div>
+     <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden"><div style="position: relative; overflow: hidden; height: 6px; border-radius: 999px; background: #c4e8ff; width: {{ s.w }}; transition: width .25s linear"><div class="pv-anim" style="position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, #ffffff, transparent); animation: pv-shine 1.2s linear infinite; display: {{ s.shine }}"></div></div></div>
+     <div style="font-size: 13px; color: #dbe2ff">{{ s.count }}</div>
+    </div>
+    <sc-if value="{{ !s.last }}" hint-placeholder-val="{{ true }}"><div class="pv-anim" style="flex: none; width: 28px; height: 4px; opacity: {{ s.line }}; background: repeating-linear-gradient(90deg, #c4e8ff 0 6px, transparent 6px 12px); background-size: 24px 4px; animation: pv-flow .7s linear infinite; animation-play-state: {{ s.run }}"></div></sc-if>
+   </div>
+  </sc-for>
+ </div>
+ <div style="border-radius: 28px; padding: 8px 24px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)"><div role="img" aria-label="Pages moving out of the book" style="position: relative; height: 150px; overflow: hidden"><div class="pv-sheet" style="left: 22px; top: 11px; width: 84px; height: 112px"></div><div class="pv-sheet" style="left: 17px; top: 15px; width: 84px; height: 112px"></div><div class="pv-sheet" style="left: 12px; top: 19px; width: 84px; height: 112px">PDF</div><sc-if value="{{ splitting }}" hint-placeholder-val="{{ true }}"><div class="pv-sheet pv-fly" style="left: 12px; top: 19px; width: 84px; height: 112px; --dx: 780px; --dy: -10px; --r: -9deg; animation-delay: 0.00s">p{{ n0 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 19px; width: 84px; height: 112px; --dx: 776px; --dy: 6px; --r: 5deg; animation-delay: 0.45s">p{{ n1 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 19px; width: 84px; height: 112px; --dx: 772px; --dy: -4px; --r: -4deg; animation-delay: 0.90s">p{{ n2 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 19px; width: 84px; height: 112px; --dx: 768px; --dy: 10px; --r: 8deg; animation-delay: 1.35s">p{{ n3 }}</div></sc-if><sc-if value="{{ splitDone }}" hint-placeholder-val="{{ false }}"><div class="pv-sheet" style="left: 642px; top: 19px; width: 84px; height: 112px"></div><div class="pv-sheet" style="left: 692px; top: 19px; width: 84px; height: 112px"></div><div class="pv-sheet" style="left: 742px; top: 19px; width: 84px; height: 112px"></div><div class="pv-sheet" style="left: 792px; top: 19px; width: 84px; height: 112px"></div></sc-if></div></div>
+ <div style="flex: 1; border-radius: 28px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 12px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)"><div role="img" aria-label="{{ gridLabel }}" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ tiles }}" as="p" hint-placeholder-count="50"><div style="height: 20px; border-radius: 5px; background: {{ p.bg }}; transition: background .4s"></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #dbe2ff"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ l.bg }}"></span>{{ l.label }}</span></sc-for></div></div>
+</div></div></template>
+<script>
+class DCLogic { constructor(){this.props={};} setState(p){Object.assign(this.state,typeof p==='function'?p(this.state):p);queue();} }
+let app, queued=false;
+function queue(){ if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render();});} }
+const HOLE=/\{\{\s*([^}]+?)\s*\}\}/g, ONE=/^\{\{\s*([^}]+?)\s*\}\}$/;
+function val(expr,sc){ let not=false; if(expr[0]==='!'){not=true;expr=expr.slice(1);} let v=sc; for(const k of expr.split('.')) v=v==null?undefined:v[k]; return not?!v:v; }
+const fill=(s,sc)=>s.replace(HOLE,(_,e)=>{const v=val(e,sc);return v==null||v===false?'':v;});
+function build(node,sc,out){
+  if(node.nodeType===3){out.push({text:fill(node.nodeValue,sc)});return;}
+  if(node.nodeType!==1)return;
+  const tag=node.localName;
+  if(tag==='sc-if'){ if(val(node.getAttribute('value').match(ONE)[1],sc)) node.childNodes.forEach(c=>build(c,sc,out)); return; }
+  if(tag==='sc-for'){ (val(node.getAttribute('list').match(ONE)[1],sc)||[]).forEach(item=>{const s=Object.create(sc);s[node.getAttribute('as')]=item;node.childNodes.forEach(c=>build(c,s,out));}); return; }
+  const v={tag,ns:node.namespaceURI,attrs:{},on:{},kids:[]};
+  for(const a of node.attributes){
+    if(a.name.startsWith('hint-'))continue;
+    const m=a.value.match(ONE);
+    if(a.name.startsWith('on')){ if(m) v.on[a.name]=val(m[1],sc); continue; }
+    if(m){const x=val(m[1],sc); if(['disabled','checked'].includes(a.name)){ if(x) v.attrs[a.name]=''; } else if(x!=null) v.attrs[a.name]=String(x); }
+    else v.attrs[a.name]=fill(a.value,sc);
+  }
+  node.childNodes.forEach(c=>build(c,sc,v.kids));
+  out.push(v);
+}
+function patch(parent,list){
+  list.forEach((v,i)=>{
+    let el=parent.childNodes[i];
+    const same=el&&(v.text!==undefined?el.nodeType===3:el.nodeType===1&&el.localName===v.tag);
+    if(!same){ const n=v.text!==undefined?document.createTextNode(''):document.createElementNS(v.ns,v.tag); el?parent.replaceChild(n,el):parent.appendChild(n); el=n; }
+    if(v.text!==undefined){ if(el.nodeValue!==v.text) el.nodeValue=v.text; return; }
+    for(const a of [...el.attributes]) if(!(a.name in v.attrs)) el.removeAttribute(a.name);
+    for(const [k,x] of Object.entries(v.attrs)) if(el.getAttribute(k)!==x) el.setAttribute(k,x);
+    if(v.tag==='input') el.checked='checked' in v.attrs;
+    el.onclick=v.on.onclick||null; el.onchange=v.on.onchange||null; el.oninput=v.on.oninput||null;
+    if(v.tag!=='textarea') patch(el,v.kids);
+  });
+  while(parent.childNodes.length>list.length) parent.lastChild.remove();
+}
+function render(){
+  const vals=app.renderVals?app.renderVals():{}; const out=[];
+  document.getElementById('tpl').content.childNodes.forEach(c=>build(c,vals,out));
+  patch(document.getElementById('root'),out);
+}
+
+
+class Component extends DCLogic {
+  state = { t: 46 };
+  componentDidMount() {
+    // loops: runs to 100%, holds, then starts again
+    this.job = setInterval(() => this.setState({ t: this.state.t >= 130 ? 0 : this.state.t + 1.2 }), 200);
+  }
+  componentWillUnmount() { clearInterval(this.job); }
+
+  model(t, km) {
+    const total = km ? 108.4 : 112;
+    const cl = (v) => Math.max(0, Math.min(50, Math.floor(v)));
+    const up = Math.min(1, t / 8);
+    const split = cl((t - 8) / 0.4);
+    const read = Math.min(split, cl((t - 8.4) / 2));
+    const voice = km ? 0 : Math.min(read, cl((t - 12) / 2));
+    const pct = Math.min(100, Math.floor(t / total * 100));
+    const left = Math.max(0, Math.ceil(total - t));
+    const eta = pct >= 100 ? 'Finished' : t < 12 ? 'Estimating time…' : 'About ' + (left >= 60 ? Math.floor(left / 60) + ' min ' : '') + (left % 60) + ' s left';
+    const stage = (name, frac, count, last) => {
+      const on = frac > 0 && frac < 1, done = frac >= 1;
+      return { name, count, pct: Math.floor(frac * 100) + '%', w: (frac * 100) + '%', shine: on ? 'block' : 'none',
+        mark: done ? '✓' : '', dot: done ? '#c4e8ff' : on ? '#8f7bff' : 'rgba(255,255,255,0.18)',
+        anim: on ? 'pv-pulse 1.4s infinite' : 'none', line: on ? 1 : done ? 0.55 : 0.15, run: on ? 'running' : 'paused', last };
+    };
+    const stages = [
+      stage('Upload', up, up >= 1 ? 'PDF received' : 'Sending PDF', false),
+      stage('Split pages', split / 50, split + ' of 50', false),
+      stage('Read text', read / 50, read + ' of 50', km)
+    ];
+    if (!km) stages.push(stage('Make voice', voice / 50, voice + ' of 50', true));
+    const col = { wait: 'rgba(255,255,255,0.14)', split: '#8f7bff', read: '#2fb8c6', voice: '#c4e8ff' };
+    const tiles = Array.from({ length: 50 }, (_, i) => ({ bg: i < voice ? col.voice : i < read ? (km ? col.voice : col.read) : i < split ? col.split : col.wait }));
+    const legend = [{ label: 'Waiting', bg: col.wait }, { label: 'Split', bg: col.split }]
+      .concat(km ? [{ label: 'Text ready', bg: col.voice }] : [{ label: 'Text', bg: col.read }, { label: 'Voice ready', bg: col.voice }]);
+    const pad = (k) => String(Math.min(50, read + 1 + k)).padStart(4, '0');
+    return { pct, eta, stages, tiles, legend, gridLabel: read + ' of 50 pages have text', splitting: t >= 8 && pct < 100, splitDone: pct >= 100,
+      n0: pad(0), n1: pad(1), n2: pad(2), n3: pad(3), ready: km ? read : voice,
+      statusTitle: pct >= 100 ? 'All pages are ready' : t < 8 ? 'Uploading your book' : split < 50 ? 'Splitting into pages' : read < 50 ? 'Reading your pages' : 'Making the voice' };
+  }
+
+  renderVals() { return this.model(this.state.t, false); }
+}
+
+app=new Component(); render(); if(app.componentDidMount) app.componentDidMount();
+function fit(){document.getElementById('root').style.zoom=Math.min(1,innerWidth/1024);} addEventListener('resize',fit); fit();
+</script></body></html>

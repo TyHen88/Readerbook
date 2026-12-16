@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone reader</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>body{margin:0} a{color:#c4e8ff} a:hover{color:#ffffff} button:focus-visible{outline:3px solid #7cc8ff;outline-offset:2px}
+@keyframes pv-next{from{transform:rotateY(0deg);opacity:1}to{transform:rotateY(-120deg);opacity:0}}
+@keyframes pv-prev{from{transform:rotateY(-120deg);opacity:0}to{transform:rotateY(0deg);opacity:1}}
+.pv-leaf{position:absolute;top:10px;bottom:10px;left:10px;width:calc(100% - 20px);transform-origin:left center;pointer-events:none;border-radius:2px 16px 16px 2px;background:linear-gradient(90deg,#cfc6b0,#f8f3e6 14%,#f1ebda 80%,#ddd4bd);box-shadow:0 10px 30px rgba(3,6,30,.45)}
+@media (prefers-reduced-motion: reduce){.pv-leaf{display:none}}</style>
+
+<style>body{margin:0;background:#05081c;display:flex;justify-content:center}#root{width:390px;flex:none}</style></head>
+<body><div id="root"></div><template id="tpl"><div style="width: 390px; height: 844px; background: #0b1030; position: relative; overflow: hidden; color: #ffffff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif"><div aria-hidden="true" style="position: absolute; left: -90px; top: -60px; width: 300px; height: 300px; border-radius: 50%; background: #4b3fd6; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: 200px; top: 240px; width: 280px; height: 280px; border-radius: 50%; background: #0f7c8c; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: -60px; top: 600px; width: 300px; height: 300px; border-radius: 50%; background: #8a2f86; filter: blur(48px); opacity: 0.75"></div>
+<div style="position: relative; box-sizing: border-box; height: 844px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+ <header style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px">
+  <div style="min-width: 0"><div style="font-weight: 700; font-size: 17px">PageVoice</div><div style="font-size: 12px; color: #dbe2ff">{{ readyLabel }}</div></div>
+  
+ </header>
+ <div style="flex: none; display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{ toggleSyl }}" aria-pressed="{{ syl }}" style="min-height: 48px; min-width: 48px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 14px; cursor: pointer; font: 600 15px 'Plus Jakarta Sans', system-ui, sans-serif; background: {{ sylBg }}; color: {{ sylFg }}; margin-right: auto">Syllables</button><button type="button" onClick="{{ smaller }}" aria-label="Zoom out" style="min-height: 48px; min-width: 48px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 14px; cursor: pointer; font: 600 15px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff; ">A−</button><button type="button" onClick="{{ bigger }}" aria-label="Zoom in" style="min-height: 48px; min-width: 48px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 14px; cursor: pointer; font: 600 15px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff; ">A+</button></div>
+ <div style="flex: 1; min-height: 0; display: flex">
+  <div style="flex: 1; min-width: 0; position: relative; perspective: 1800px; box-sizing: border-box; padding: 10px; display: flex; border-radius: 24px; background: #3a2a63; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 18px 40px rgba(3,6,30,0.5)">
+   <div aria-label="Scanned page" style="flex: 1; min-width: 0; min-height: 0; position: relative; box-sizing: border-box; padding: 12px 10px 44px; display: flex; flex-direction: column; border-radius: 16px; background: #ece7da; color: #2b2b2b; box-shadow: inset 28px 0 28px -22px rgba(60,45,20,0.45)">
+    <div style="flex: 1; min-height: 0; overflow: auto"><div style="display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 0"><sc-for list="{{ left.words }}" as="w" hint-placeholder-count="9"><button type="button" onClick="{{ w.pick }}" style="min-height: 36px; padding: 0 2px; border: 2px solid {{ w.line }}; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; background: {{ w.bg }}; color: #2b2b2b"><span style="font: {{ size }} Georgia, serif">{{ w.t }}</span><sc-if value="{{ syl }}" hint-placeholder-val="{{ true }}"><span style="font: 12px 'Plus Jakarta Sans', system-ui, sans-serif; color: #3d456b">{{ w.sub }}</span></sc-if></button></sc-for></div></div>
+    <sc-if value="{{ left.needs }}" hint-placeholder-val="{{ false }}">
+     <div style="flex: none; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #fffaf0; box-shadow: 0 8px 24px rgba(60,45,20,0.25); color: #101733">
+      <label for="fix" style="font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif">One word was not clear. Check the text.</label>
+      <textarea id="fix" value="{{ draft }}" onChange="{{ edit }}" style="height: 84px; box-sizing: border-box; resize: none; border-radius: 12px; border: 2px dashed #9b8f6c; background: #ffffff; padding: 10px; font: 17px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; color: #101733"></textarea>
+      <button type="button" onClick="{{ confirm }}" style="min-height: 48px; border: 0; border-radius: 999px; cursor: pointer; font: 700 15px 'Plus Jakarta Sans', system-ui, sans-serif; background: #4b3fd6; color: #ffffff">Text is correct</button>
+     </div>
+    </sc-if>
+    <div style="position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font: 13px Georgia, serif; pointer-events: none">{{ left.no }}</div><button type="button" onClick="{{ prevPage }}" aria-label="Turn back" style="position: absolute; bottom: 0; left: 0; width: 64px; height: 64px; border: 0; padding: 0 10px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: flex-start; font: 700 22px 'Plus Jakarta Sans', system-ui, sans-serif; color: #4a4130; background: linear-gradient(45deg, #cfc4a6 0 40%, #fffaf0 41% 50%, transparent 51%)">‹</button><button type="button" onClick="{{ nextPage }}" aria-label="Turn to the next page" style="position: absolute; bottom: 0; right: 0; width: 64px; height: 64px; border: 0; padding: 0 10px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: flex-end; font: 700 22px 'Plus Jakarta Sans', system-ui, sans-serif; color: #4a4130; background: linear-gradient(315deg, #cfc4a6 0 40%, #fffaf0 41% 50%, transparent 51%)">›</button>
+   </div>
+   <sc-if value="{{ flipNext }}" hint-placeholder-val="{{ false }}"><div class="pv-leaf" aria-hidden="true" style="animation: pv-next .8s ease-in-out forwards"></div></sc-if><sc-if value="{{ flipPrev }}" hint-placeholder-val="{{ false }}"><div class="pv-leaf" aria-hidden="true" style="animation: pv-prev .8s ease-in-out forwards"></div></sc-if>
+  </div>
+ </div>
+ <nav aria-label="Pages" style="flex: none; height: 90px; display: flex; align-items: center; justify-content: center; gap: 4px; overflow-x: auto">
+  <sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{ t.go }}" aria-label="{{ t.aria }}" aria-current="{{ t.cur }}" style="flex: none; position: relative; box-sizing: border-box; width: {{ t.w }}; height: {{ t.h }}; margin: 0 {{ t.gap }}; padding: 8px 7px 18px; border: 3px solid {{ t.border }}; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; background: #ece7da; opacity: {{ t.opacity }}; transition: all .25s"><span style="height: 2px; width: 90%; background: #9b9484; border-radius: 1px"></span><span style="height: 2px; width: 70%; background: #9b9484; border-radius: 1px"></span><span style="height: 2px; width: 85%; background: #9b9484; border-radius: 1px"></span><span style="height: 2px; width: 60%; background: #9b9484; border-radius: 1px"></span><span style="position: absolute; left: 0; right: 0; bottom: 2px; font: 700 12px 'Plus Jakarta Sans', sans-serif; color: #101733">{{ t.n }}</span><sc-if value="{{ t.bad }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: #ffb648; color: #3a2600; font: 700 11px/16px sans-serif">!</span></sc-if></button></sc-for>
+ </nav>
+ <footer style="flex: none; border-radius: 30px; padding: 6px; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+  <div role="progressbar" aria-label="Place in page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pos }}" style="height: 3px; margin: 0 12px; border-radius: 999px; background: rgba(255,255,255,0.18)"><div style="height: 3px; border-radius: 999px; background: #c4e8ff; width: {{ pos }}%"></div></div>
+  <div style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ hear }}" title="Hear word" style="flex: 1; min-width: 0; height: 44px; border: 0; padding: 0 8px; background: transparent; color: #ffffff; cursor: pointer; text-align: left; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden; white-space: nowrap"><span style="display: block; font-size: 16px; font-weight: 700; line-height: 1.3">{{ word }}</span><span style="display: block; font-size: 12px; color: #dbe2ff">{{ wordSub }}</span></button><button type="button" onClick="{{ prevWord }}" aria-label="Previous word" style="flex: none; height: 44px; min-width: 44px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 12px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff; ">‹</button><button type="button" onClick="{{ play }}" style="flex: none; height: 44px; min-width: 44px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 12px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; background: #c4e8ff; color: #0a1440; min-width: 64px; font-weight: 700">{{ playShort }}</button><button type="button" onClick="{{ nextWord }}" aria-label="Next word" style="flex: none; height: 44px; min-width: 44px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 12px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff; ">›</button><button type="button" onClick="{{ speed }}" aria-label="Reading speed" style="flex: none; height: 44px; min-width: 44px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 0 12px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff; ">{{ rateLabel }}</button></div>
+ </footer>
+</div></div></template>
+<script>
+class DCLogic { constructor(){this.props={};} setState(p){Object.assign(this.state,typeof p==='function'?p(this.state):p);queue();} }
+let app, queued=false;
+function queue(){ if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render();});} }
+const HOLE=/\{\{\s*([^}]+?)\s*\}\}/g, ONE=/^\{\{\s*([^}]+?)\s*\}\}$/;
+function val(expr,sc){ let not=false; if(expr[0]==='!'){not=true;expr=expr.slice(1);} let v=sc; for(const k of expr.split('.')) v=v==null?undefined:v[k]; return not?!v:v; }
+const fill=(s,sc)=>s.replace(HOLE,(_,e)=>{const v=val(e,sc);return v==null||v===false?'':v;});
+function build(node,sc,out){
+  if(node.nodeType===3){out.push({text:fill(node.nodeValue,sc)});return;}
+  if(node.nodeType!==1)return;
+  const tag=node.localName;
+  if(tag==='sc-if'){ if(val(node.getAttribute('value').match(ONE)[1],sc)) node.childNodes.forEach(c=>build(c,sc,out)); return; }
+  if(tag==='sc-for'){ (val(node.getAttribute('list').match(ONE)[1],sc)||[]).forEach(item=>{const s=Object.create(sc);s[node.getAttribute('as')]=item;node.childNodes.forEach(c=>build(c,s,out));}); return; }
+  const v={tag,ns:node.namespaceURI,attrs:{},on:{},kids:[]};
+  for(const a of node.attributes){
+    if(a.name.startsWith('hint-'))continue;
+    const m=a.value.match(ONE);
+    if(a.name.startsWith('on')){ if(m) v.on[a.name]=val(m[1],sc); continue; }
+    if(m){const x=val(m[1],sc); if(['disabled','checked'].includes(a.name)){ if(x) v.attrs[a.name]=''; } else if(x!=null) v.attrs[a.name]=String(x); }
+    else v.attrs[a.name]=fill(a.value,sc);
+  }
+  node.childNodes.forEach(c=>build(c,sc,v.kids));
+  out.push(v);
+}
+function patch(parent,list){
+  list.forEach((v,i)=>{
+    let el=parent.childNodes[i];
+    const same=el&&(v.text!==undefined?el.nodeType===3:el.nodeType===1&&el.localName===v.tag);
+    if(!same){ const n=v.text!==undefined?document.createTextNode(''):document.createElementNS(v.ns,v.tag); el?parent.replaceChild(n,el):parent.appendChild(n); el=n; }
+    if(v.text!==undefined){ if(el.nodeValue!==v.text) el.nodeValue=v.text; return; }
+    for(const a of [...el.attributes]) if(!(a.name in v.attrs)) el.removeAttribute(a.name);
+    for(const [k,x] of Object.entries(v.attrs)) if(el.getAttribute(k)!==x) el.setAttribute(k,x);
+    if(v.tag==='input') el.checked='checked' in v.attrs;
+    el.onclick=v.on.onclick||null; el.onchange=v.on.onchange||null; el.oninput=v.on.oninput||null;
+    if(v.tag!=='textarea') patch(el,v.kids);
+  });
+  while(parent.childNodes.length>list.length) parent.lastChild.remove();
+}
+function render(){
+  const vals=app.renderVals?app.renderVals():{}; const out=[];
+  document.getElementById('tpl').content.childNodes.forEach(c=>build(c,vals,out));
+  patch(document.getElementById('root'),out);
+}
+
+
+class Component extends DCLogic {
+  pages = [
+    'This ex·am·ple is im·por·tant. Ev·ery morn·ing, beau·ti·ful birds sing.',
+    'The chil·dren o·pen their books and read a·loud.',
+    'A gar·den needs wa·ter, sun·light and pa·tience.',
+    'To·day we will learn num·bers and col·ors.',
+    'The lit·tle riv·er runs be·side the vil·lage.'
+  ];
+  step = 1;
+  state = { page: 0, syl: true, size: 17, picked: 1, playing: false, rate: 1, checked: false,
+            draft: 'The little river runs beside the vi1lage.', turn: 0 };
+  componentWillUnmount() { this.halt(); clearTimeout(this.flip); }
+  halt() { clearInterval(this.timer); try { window.speechSynthesis.cancel(); } catch (e) {} }
+  say(t) {
+    try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = this.state.rate * 0.95;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) {}
+  }
+  bare(x) { return x.replace(/[·.,]/g, ''); }
+  // demo dictionary: syllables for the sample words only
+  sub(word) {
+    const key = this.bare(word).toLowerCase();
+    const hit = this.pages.join(' ').split(' ').find((x) => this.bare(x).toLowerCase() === key);
+    return hit ? '/' + hit.replace(/[.,]/g, '').replace(/·/g, '.').toLowerCase() + '/' : '';
+  }
+  // words that can be read aloud on a page (none until an unclear page is checked)
+  list(p = this.state.page) {
+    const s = this.state;
+    const text = p === 4 ? (s.checked ? s.draft : '') : this.pages[p].replace(/·/g, '');
+    return text.split(/\s+/).filter(Boolean);
+  }
+  first(p) { return p - (p % this.step); }
+  go(page) {
+    if (page < 0 || page > 4 || page === this.state.page) return;
+    this.halt();
+    const turn = Math.sign(this.first(page) - this.first(this.state.page));
+    if (turn) { clearTimeout(this.flip); this.flip = setTimeout(() => this.setState({ turn: 0 }), 800); }
+    this.setState({ turn, page, picked: -1, playing: false });
+  }
+  pick(i, p = this.state.page) { const l = this.list(p); if (!l.length) return; const n = Math.max(0, Math.min(l.length - 1, i));
+    this.halt(); this.setState({ page: p, picked: n, playing: false }); this.say(this.bare(l[n])); }
+  play() {
+    if (this.state.playing) { this.halt(); this.setState({ playing: false }); return; }
+    const l = this.list(); if (!l.length) return;
+    this.halt(); this.say(l.join(' '));
+    let i = 0;
+    this.setState({ playing: true, picked: 0 });
+    // highlight timing is approximate here; the real app uses word timings from the audio
+    this.timer = setInterval(() => {
+      i += 1;
+      if (i >= l.length) { clearInterval(this.timer); this.setState({ playing: false }); }
+      else this.setState({ picked: i });
+    }, 420 / this.state.rate);
+  }
+  sheet(p) {
+    const s = this.state;
+    if (p > 4) return { no: 'End of book', needs: false, words: [] };
+    const needs = p === 4 && !s.checked;
+    const shown = needs ? this.pages[4].replace(/·/g, '').split(' ') : this.list(p);
+    return { no: String(p + 1), needs,
+      words: shown.map((t, i) => { const on = !needs && p === s.page && i === s.picked;
+        return { t, sub: needs ? '' : this.sub(t), bg: on ? '#a9dcff' : 'transparent',
+          line: needs && this.bare(t) === 'village' ? '#d98a00' : 'transparent', pick: () => this.pick(i, p) }; }) };
+  }
+  renderVals() {
+    const s = this.state, l = this.list(), w = l[s.picked], start = this.first(s.page);
+    const needs = s.page === 4 && !s.checked;
+    return {
+      readyLabel: s.checked ? '5 of 5 pages ready' : '4 of 5 pages ready',
+      left: this.sheet(start), right: this.sheet(start + 1),
+      syl: s.syl, sylBg: s.syl ? '#ffffff' : 'rgba(255,255,255,0.14)', sylFg: s.syl ? '#0a1440' : '#ffffff',
+      toggleSyl: () => this.setState({ syl: !s.syl }),
+      smaller: () => this.setState({ size: Math.max(13, s.size - 2) }), bigger: () => this.setState({ size: Math.min(29, s.size + 2) }),
+      size: s.size + 'px',
+      thumbs: this.pages.map((p, i) => { const cur = i === s.page, bad = i === 4 && !s.checked;
+        return { n: i + 1, bad, cur, aria: 'Page ' + (i + 1) + (bad ? ', needs check' : ''), go: () => this.go(i),
+          w: cur ? '64px' : '48px', h: cur ? '86px' : '66px', gap: cur ? '10px' : '0px', opacity: cur ? 1 : 0.7, border: cur ? '#7cc8ff' : 'transparent' }; }),
+      flipNext: s.turn === 1, flipPrev: s.turn === -1,
+      draft: s.draft, edit: (e) => this.setState({ draft: e.target.value }),
+      confirm: () => { if (s.draft.trim()) this.setState({ checked: true, picked: -1 }); },
+      pos: l.length && s.picked >= 0 ? Math.round((s.picked + 1) / l.length * 100) : 0,
+      word: w ? this.bare(w) : needs ? 'Check first' : 'Tap a word', wordSub: w ? this.sub(w) : '',
+      hear: () => { if (w) this.say(this.bare(w)); },
+      prevWord: () => this.pick(s.picked - 1), nextWord: () => this.pick(s.picked + 1),
+      play: () => this.play(), playLabel: s.playing ? 'Stop' : 'Play page', playShort: s.playing ? 'Stop' : 'Play',
+      rateLabel: s.rate + '×', speed: () => { this.halt(); this.setState({ rate: s.rate === 1 ? 0.6 : s.rate === 0.6 ? 0.8 : 1, playing: false }); },
+      prevPage: () => this.go(this.step === 1 ? s.page - 1 : start - 2), nextPage: () => this.go(this.step === 1 ? s.page + 1 : start + 2)
+    };
+  }
+}
+
+app=new Component(); render(); if(app.componentDidMount) app.componentDidMount();
+function fit(){document.getElementById('root').style.zoom=Math.min(1,innerWidth/390);} addEventListener('resize',fit); fit();
+</script></body></html>

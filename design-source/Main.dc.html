@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&display=swap">
+<style>body{margin:0} a{color:#c4e8ff} a:hover{color:#ffffff}
+@keyframes pv-fly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.72);opacity:0}}
+@keyframes pv-flow{from{background-position:0 0}to{background-position:24px 24px}}
+@keyframes pv-shine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,232,255,.55)}50%{box-shadow:0 0 0 7px rgba(196,232,255,0)}}
+.pv-sheet{position:absolute;border-radius:6px;background:#ece7da;color:#2b2b2b;font:600 10px 'Plus Jakarta Sans',sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;box-sizing:border-box;box-shadow:0 6px 16px rgba(3,6,30,.4)}
+.pv-fly{animation:pv-fly 1.8s ease-in-out infinite;opacity:0}
+@media (prefers-reduced-motion: reduce){.pv-fly,.pv-anim{animation:none !important}.pv-fly{opacity:1;transform:translate(var(--dx),var(--dy))}}
+@keyframes pv-scan{0%{top:6px}50%{top:104px}100%{top:6px}}
+@keyframes pv-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes pv-across{from{background-position:0 0}to{background-position:24px 0}}
+@media (prefers-reduced-motion: reduce){.pv-anim{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #0b1030; position: relative; overflow: hidden; color: #ffffff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif"><div aria-hidden="true" style="position: absolute; left: -90px; top: -60px; width: 300px; height: 300px; border-radius: 50%; background: #4b3fd6; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: 200px; top: 240px; width: 280px; height: 280px; border-radius: 50%; background: #0f7c8c; filter: blur(48px); opacity: 0.75"></div><div aria-hidden="true" style="position: absolute; left: -60px; top: 600px; width: 300px; height: 300px; border-radius: 50%; background: #8a2f86; filter: blur(48px); opacity: 0.75"></div>
+<div style="position: relative; box-sizing: border-box; height: 844px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+ <div style="display: flex; justify-content: space-between; align-items: center">
+  <div style="font-weight: 700; font-size: 18px">PageVoice</div>
+  <div style="font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">Prototype</div>
+ </div>
+
+ <sc-if value="{{ isUpload }}" hint-placeholder-val="{{ true }}">
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+   <h1 style="margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em">Turn a scanned book into pages you can hear</h1>
+   <div aria-hidden="true" style="border-radius: 28px; padding: 18px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+    <div style="flex: none; position: relative; width: 92px; height: 116px; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 9px; border-radius: 10px; background: #ece7da; transform: rotate(-3deg); overflow: hidden"><div style="height: 5px; width: 90%; border-radius: 3px; background: #9b9484"></div><div style="height: 5px; width: 75%; border-radius: 3px; background: #9b9484"></div><div style="height: 5px; width: 85%; border-radius: 3px; background: #9b9484"></div><div style="height: 5px; width: 60%; border-radius: 3px; background: #9b9484"></div><div style="height: 5px; width: 80%; border-radius: 3px; background: #9b9484"></div><div style="height: 5px; width: 70%; border-radius: 3px; background: #9b9484"></div><div class="pv-anim" style="position: absolute; left: 0; right: 0; top: 6px; height: 4px; background: #2fb8c6; box-shadow: 0 0 12px 4px rgba(47,184,198,0.6); animation: pv-scan 2.4s ease-in-out infinite"></div></div>
+    <span class="pv-anim" aria-hidden="true" style="flex: 1; height: 3px; background: repeating-linear-gradient(90deg, #c4e8ff 0 6px, transparent 6px 12px); background-size: 24px 3px; animation: pv-across .7s linear infinite"></span>
+    <div style="flex: none; width: 168px; height: 116px; box-sizing: border-box; border-radius: 18px; background: rgba(255,255,255,0.93); color: #101733; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+     <sc-if value="{{ isEn }}" hint-placeholder-val="{{ true }}"><div style="font-size: 20px; font-weight: 600">example</div><div style="font-size: 13px; color: #3d456b">/ex.am.ple/</div><div style="display: flex; gap: 4px; align-items: center; margin-top: 4px"><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.00s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.12s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.24s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.36s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.48s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.60s infinite"></div><div class="pv-anim" style="width: 4px; height: 24px; border-radius: 2px; background: #5a4be0; animation: pv-wave .9s ease-in-out 0.72s infinite"></div></div></sc-if>
+     <sc-if value="{{ isKm }}" hint-placeholder-val="{{ false }}"><div lang="km" style="font: 600 24px/1.8 'Noto Sans Khmer', sans-serif">សៀវភៅ</div><div style="font-size: 13px; color: #3d456b">Text only</div></sc-if>
+    </div>
+   </div>
+   <div style="display: flex; align-items: center; gap: 6px"><span style="flex: none; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28)">Split</span><span class="pv-anim" aria-hidden="true" style="flex: 1; height: 3px; background: repeating-linear-gradient(90deg, #c4e8ff 0 6px, transparent 6px 12px); background-size: 24px 3px; animation: pv-across .7s linear infinite"></span><span style="flex: none; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28)">Read</span><sc-if value="{{ isEn }}" hint-placeholder-val="{{ true }}"><span class="pv-anim" aria-hidden="true" style="flex: 1; height: 3px; background: repeating-linear-gradient(90deg, #c4e8ff 0 6px, transparent 6px 12px); background-size: 24px 3px; animation: pv-across .7s linear infinite"></span><span style="flex: none; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28)">Listen</span></sc-if></div>
+   <div role="group" aria-label="Book language" style="display: flex; gap: 10px">
+    <button type="button" onClick="{{ showEn }}" aria-pressed="{{ isEn }}" style="flex: 1; min-height: 76px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 22px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; background: {{ enBg }}; color: {{ enFg }}; font-family: 'Plus Jakarta Sans', sans-serif"><span style="font-size: 17px; font-weight: 700">English</span><span style="font-size: 12px; opacity: 0.8">Text, audio, syllables</span></button>
+    <button type="button" onClick="{{ showKm }}" aria-pressed="{{ isKm }}" style="flex: 1; min-height: 76px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 22px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; background: {{ kmBg }}; color: {{ kmFg }}; font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif"><span style="font-size: 17px; font-weight: 700">ខ្មែរ</span><span style="font-size: 12px; opacity: 0.8">Text only</span></button>
+   </div>
+   <label style="display: flex; gap: 12px; align-items: center; font-size: 14px; min-height: 44px">
+    <input type="checkbox" checked="{{ agreed }}" onChange="{{ toggleAgree }}" style="width: 22px; height: 22px; accent-color: #7cc8ff">
+    <span>I have the right to use this book</span>
+   </label>
+   <button type="button" onClick="{{ startUpload }}" style="flex: none; min-height: 128px; padding: 16px; border: 2px dashed #c4e8ff; border-radius: 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: 700 17px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(196,232,255,0.10); color: #ffffff">
+    <span style="width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #c4e8ff; color: #0a1440; box-shadow: 0 8px 24px rgba(96,190,255,0.35)"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></span>
+    <span>Choose PDF</span>
+   </button>
+   <div style="font-size: 12px; color: #dbe2ff; text-align: center">Up to 150 MB and 300 pages. Deleted after 24 hours.</div>
+   <div role="status" style="font-size: 13px; color: #ffe1a8; min-height: 18px; text-align: center">{{ warning }}</div>
+  </div>
+ </sc-if>
+
+ <sc-if value="{{ isWorking }}" hint-placeholder-val="{{ false }}">
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+   <div style="border-radius: 24px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+    <div role="progressbar" aria-label="Whole book" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" style="flex: none; width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(#c4e8ff {{ pct }}%, rgba(255,255,255,0.16) 0)"><div style="width: 70px; height: 70px; border-radius: 50%; background: #1b2158; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px">{{ pct }}%</div></div>
+    <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; color: #dbe2ff">sample-book.pdf · 50 pages</div><h2 style="margin: 0; font-size: 18px; line-height: 1.25">{{ statusTitle }}</h2><div role="status" style="font-size: 14px; color: #c4e8ff; font-weight: 600">{{ eta }}</div></div>
+   </div>
+   <div style="border-radius: 24px; padding: 4px 8px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)"><div role="img" aria-label="Pages moving out of the book" style="position: relative; height: 84px; overflow: hidden"><div class="pv-sheet" style="left: 22px; top: 3px; width: 48px; height: 62px"></div><div class="pv-sheet" style="left: 17px; top: 7px; width: 48px; height: 62px"></div><div class="pv-sheet" style="left: 12px; top: 11px; width: 48px; height: 62px">PDF</div><sc-if value="{{ splitting }}" hint-placeholder-val="{{ true }}"><div class="pv-sheet pv-fly" style="left: 12px; top: 11px; width: 48px; height: 62px; --dx: 248px; --dy: -10px; --r: -9deg; animation-delay: 0.00s">p{{ n0 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 11px; width: 48px; height: 62px; --dx: 244px; --dy: 6px; --r: 5deg; animation-delay: 0.45s">p{{ n1 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 11px; width: 48px; height: 62px; --dx: 240px; --dy: -4px; --r: -4deg; animation-delay: 0.90s">p{{ n2 }}</div><div class="pv-sheet pv-fly" style="left: 12px; top: 11px; width: 48px; height: 62px; --dx: 236px; --dy: 10px; --r: 8deg; animation-delay: 1.35s">p{{ n3 }}</div></sc-if><sc-if value="{{ splitDone }}" hint-placeholder-val="{{ false }}"><div class="pv-sheet" style="left: 164px; top: 11px; width: 48px; height: 62px"></div><div class="pv-sheet" style="left: 196px; top: 11px; width: 48px; height: 62px"></div><div class="pv-sheet" style="left: 228px; top: 11px; width: 48px; height: 62px"></div><div class="pv-sheet" style="left: 260px; top: 11px; width: 48px; height: 62px"></div></sc-if></div></div>
+   <div style="border-radius: 24px; padding: 10px 16px; display: flex; flex-direction: column; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+    <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+     <div style="display: flex; gap: 12px">
+      <div style="flex: none; width: 20px; display: flex; flex-direction: column; align-items: center"><div class="pv-anim" style="flex: none; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #0a1440; background: {{ s.dot }}; animation: {{ s.anim }}">{{ s.mark }}</div><sc-if value="{{ !s.last }}" hint-placeholder-val="{{ true }}"><div class="pv-anim" style="flex: 1; width: 3px; opacity: {{ s.line }}; background: repeating-linear-gradient(180deg, #c4e8ff 0 6px, transparent 6px 12px); background-size: 3px 24px; animation: pv-flow .7s linear infinite; animation-play-state: {{ s.run }}"></div></sc-if></div>
+      <div style="flex: 1; min-width: 0; padding-bottom: 8px; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 600">{{ s.name }}</span><span style="color: #dbe2ff; font-variant-numeric: tabular-nums">{{ s.count }} · {{ s.pct }}</span></div><div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden"><div style="position: relative; overflow: hidden; height: 6px; border-radius: 999px; background: #c4e8ff; width: {{ s.w }}; transition: width .25s linear"><div class="pv-anim" style="position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, #ffffff, transparent); animation: pv-shine 1.2s linear infinite; display: {{ s.shine }}"></div></div></div></div>
+     </div>
+    </sc-for>
+   </div>
+   <div style="display: flex; flex-direction: column; gap: 6px"><div role="img" aria-label="{{ gridLabel }}" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ tiles }}" as="p" hint-placeholder-count="50"><div style="height: 11px; border-radius: 5px; background: {{ p.bg }}; transition: background .4s"></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #dbe2ff"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ l.bg }}"></span>{{ l.label }}</span></sc-for></div></div>
+   <button type="button" onClick="{{ goCheck }}" disabled="{{ notReady }}" style="margin-top: auto; flex: none; min-height: 48px; border: 0; border-radius: 999px; font: 600 16px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; background: #c4e8ff; color: #0a1440; opacity: {{ btnOpacity }}">{{ openLabel }}</button>
+  </div>
+ </sc-if>
+
+ <sc-if value="{{ isBooks }}" hint-placeholder-val="{{ false }}">
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+   <div><h2 style="margin: 0; font-size: 26px">My library</h2><div style="font-size: 12px; color: #dbe2ff">Books on this phone. Each one is deleted after 24 hours.</div></div>
+   <div role="group" aria-label="Show books" style="display: flex; gap: 8px"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.label }}</button></sc-for></div>
+   <div style="flex: 1; min-height: 0; overflow: auto; scrollbar-width: none">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px">
+     <sc-for list="{{ shelf }}" as="b" hint-placeholder-count="4">
+      <button type="button" onClick="{{ b.open }}" aria-label="{{ b.aria }}" style="border: 0; padding: 0; background: transparent; color: #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif">
+       <span style="position: relative; box-sizing: border-box; width: 122px; height: 140px; padding: 16px 12px 12px 20px; border-radius: 4px 12px 12px 4px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; background: {{ b.cover }}; box-shadow: inset 10px 0 0 rgba(0,0,0,0.22), inset 12px 0 0 rgba(255,255,255,0.18), 4px 0 0 -1px #ece7da, 0 10px 18px rgba(3,6,30,0.5)"><span style="font-size: 16px; font-weight: 700; line-height: 1.5">{{ b.title }}</span><sc-if value="{{ b.canHear }}" hint-placeholder-val="{{ true }}"><span style="align-self: flex-start; display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #101733; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><path d="M4 14h3v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14h-3v6h1a2 2 0 0 0 2-2z"></path></svg>Listen</span></sc-if><sc-if value="{{ b.textOnly }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #101733; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h9"></path></svg>Read only</span></sc-if><sc-if value="{{ b.busy }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; border-radius: inherit; background: rgba(8,12,40,0.72); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">{{ b.pct }}</span></sc-if></span>
+       <span style="margin-top: 6px; font-size: 12px; color: #dbe2ff">{{ b.meta }}</span>
+       <span style="margin-top: 4px; width: 122px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden"><span style="display: block; height: 4px; background: #c4e8ff; width: {{ b.readW }}"></span></span>
+      </button>
+     </sc-for>
+     <button type="button" onClick="{{ addBook }}" style="border: 0; padding: 0; background: transparent; color: #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+      <span style="box-sizing: border-box; width: 122px; height: 140px; border: 2px dashed #c4e8ff; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px"><span style="font-size: 34px; line-height: 1">+</span>Add book</span>
+     </button>
+    </div>
+   </div>
+  </div>
+ </sc-if>
+
+ <sc-if value="{{ isRead }}" hint-placeholder-val="{{ false }}">
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+   <div style="display: flex; align-items: center; gap: 10px"><button type="button" onClick="{{ toBooks }}" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; background: rgba(255,255,255,0.14); color: #ffffff">‹ Books</button><div style="min-width: 0"><h2 style="margin: 0; font-size: 17px; font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif">{{ bookTitle }}</h2><div style="font-size: 12px; color: #dbe2ff">Page 1</div></div></div>
+   <div style="flex: 1; min-height: 0; border-radius: 16px; padding: 12px; background: #ece7da; color: #2b2b2b; box-shadow: 0 12px 32px rgba(3,6,30,0.35)">
+    <sc-if value="{{ readEn }}" hint-placeholder-val="{{ true }}">
+     <div style="display: flex; flex-wrap: wrap; gap: 0">
+      <sc-for list="{{ words }}" as="w" hint-placeholder-count="10"><button type="button" onClick="{{ w.pick }}" style="min-height: 36px; padding: 0 4px; border: 0; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 17px Georgia, serif; color: #2b2b2b; background: {{ w.bg }}"><span>{{ w.t }}</span><span style="font-size: 12px; color: #3d456b">{{ w.sub }}</span></button></sc-for>
+     </div>
+    </sc-if>
+    <sc-if value="{{ readKm }}" hint-placeholder-val="{{ false }}">
+     <p lang="km" style="margin: 0; font: 20px/2.1 'Noto Sans Khmer', sans-serif">{{ kmText }}</p>
+     <p style="margin: 16px 0 0; font-size: 13px; color: #4a5275">Text only. Khmer has no audio.</p>
+    </sc-if>
+   </div>
+   <sc-if value="{{ readEn }}" hint-placeholder-val="{{ true }}">
+    <div style="border-radius: 28px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+     <div role="status" style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 22px; font-weight: 700">{{ word }}</div><div style="font-size: 16px; color: #dbe2ff">{{ parts }}</div></div>
+     <div style="display: flex; gap: 8px">
+      <button type="button" onClick="{{ playPage }}" style="flex: 1; min-height: 48px; border: 0; border-radius: 999px; padding: 0 24px; font: 600 16px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; background: #c4e8ff; color: #0a1440; box-shadow: inset 0 2px 0 #ffffff, 0 8px 24px rgba(96,190,255,0.35)">{{ playLabel }}</button>
+      <button type="button" onClick="{{ toggleSlow }}" aria-pressed="{{ slow }}" style="min-height: 48px; border: 0; border-radius: 999px; padding: 0 24px; font: 600 16px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; color: #ffffff; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">{{ speedLabel }}</button>
+     </div>
+    </div>
+   </sc-if>
+  </div>
+ </sc-if>
+
+ <nav aria-label="Steps" style="display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,0.10); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(3,6,30,0.35)">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{ t.go }}" style="flex: 1; min-height: 44px; border: 0; border-radius: 999px; cursor: pointer; font: 600 14px 'Plus Jakarta Sans', sans-serif; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button></sc-for>
+ </nav>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { screen: 'upload', book: 0, upBook: -1, filter: 'all', agreed: false, warning: '', t: 0, page: 'en', picked: -1, playing: false, slow: false,
+            text: 'This example is important. Every morning, beautiful birds sing.' };
+  // sample library; the real app keeps each upload's secret link on the phone
+  books = [
+    { title: 'English for Beginners', lang: 'en', pages: 50, left: 23, read: 40, cover: 'linear-gradient(150deg, #6a5cf0, #3a2a9c)', words: ['This','ex·am·ple','is','im·por·tant.','Ev·ery','morn·ing,','beau·ti·ful','birds','sing.'] },
+    { title: 'Garden Stories', lang: 'en', pages: 150, left: 19, read: 12, cover: 'linear-gradient(150deg, #149aaa, #0a5560)', words: ['A','gar·den','needs','wa·ter,','sun·light','and','pa·tience.'] },
+    { title: 'Numbers and Colors', lang: 'en', pages: 300, left: 8, read: 0, cover: 'linear-gradient(150deg, #b04aa8, #6a1f66)', words: ['To·day','we','will','learn','num·bers','and','col·ors.'] },
+    { title: 'រៀនអាន', lang: 'km', pages: 50, left: 5, read: 70, cover: 'linear-gradient(150deg, #c98a2b, #7a4a0c)', words: [], text: 'សៀវភៅនេះសម្រាប់អ្នកចាប់ផ្ដើមរៀនភាសាអង់គ្លេស។' }
+  ];
+  get list() { return this.books[this.state.book].words; }
+  sub(x) { return '/' + x.replace(/[.,]/g, '').replace(/·/g, '.').toLowerCase() + '/'; }
+  componentWillUnmount() { this.stop(); clearInterval(this.job); }
+  say(t) {
+    try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = this.state.slow ? 0.6 : 0.95;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) {}
+  }
+  stop() { clearInterval(this.timer); try { window.speechSynthesis.cancel(); } catch (e) {} }
+  go(screen) { this.stop(); this.setState({ screen, playing: false }); }
+  openBook(i) {
+    const busy = i === this.state.upBook && this.model(this.state.t, this.state.page === 'km').ready < 1;
+    this.stop();
+    this.setState(busy ? { screen: 'working' } : { screen: 'read', book: i, picked: -1, playing: false });
+  }
+  startUpload() {
+    if (!this.state.agreed) { this.setState({ warning: 'Tick the box first.' }); return; }
+    clearInterval(this.job);
+    this.setState({ screen: 'working', t: 0, warning: '', upBook: this.state.page === 'km' ? 3 : 0 });
+    // demo clock: 6 sample seconds for every real second
+    this.job = setInterval(() => {
+      const t = Math.min(112, this.state.t + 1.2);
+      this.setState({ t });
+      if (t >= 112) clearInterval(this.job);
+    }, 200);
+  }
+  playPage() {
+    if (this.state.playing) { this.stop(); this.setState({ playing: false }); return; }
+    this.say(this.list.join(' ').replace(/·/g, ''));
+    let i = 0;
+    this.setState({ playing: true, picked: 0 });
+    this.timer = setInterval(() => {
+      i += 1;
+      if (i >= this.list.length) { clearInterval(this.timer); this.setState({ playing: false, picked: -1 }); }
+      else this.setState({ picked: i });
+    }, this.state.slow ? 620 : 390);
+  }
+
+  model(t, km) {
+    const total = km ? 108.4 : 112;
+    const cl = (v) => Math.max(0, Math.min(50, Math.floor(v)));
+    const up = Math.min(1, t / 8);
+    const split = cl((t - 8) / 0.4);
+    const read = Math.min(split, cl((t - 8.4) / 2));
+    const voice = km ? 0 : Math.min(read, cl((t - 12) / 2));
+    const pct = Math.min(100, Math.floor(t / total * 100));
+    const left = Math.max(0, Math.ceil(total - t));
+    const eta = pct >= 100 ? 'Finished' : t < 12 ? 'Estimating time…' : 'About ' + (left >= 60 ? Math.floor(left / 60) + ' min ' : '') + (left % 60) + ' s left';
+    const stage = (name, frac, count, last) => {
+      const on = frac > 0 && frac < 1, done = frac >= 1;
+      return { name, count, pct: Math.floor(frac * 100) + '%', w: (frac * 100) + '%', shine: on ? 'block' : 'none',
+        mark: done ? '✓' : '', dot: done ? '#c4e8ff' : on ? '#8f7bff' : 'rgba(255,255,255,0.18)',
+        anim: on ? 'pv-pulse 1.4s infinite' : 'none', line: on ? 1 : done ? 0.55 : 0.15, run: on ? 'running' : 'paused', last };
+    };
+    const stages = [
+      stage('Upload', up, up >= 1 ? 'PDF received' : 'Sending PDF', false),
+      stage('Split pages', split / 50, split + ' of 50', false),
+      stage('Read text', read / 50, read + ' of 50', km)
+    ];
+    if (!km) stages.push(stage('Make voice', voice / 50, voice + ' of 50', true));
+    const col = { wait: 'rgba(255,255,255,0.14)', split: '#8f7bff', read: '#2fb8c6', voice: '#c4e8ff' };
+    const tiles = Array.from({ length: 50 }, (_, i) => ({ bg: i < voice ? col.voice : i < read ? (km ? col.voice : col.read) : i < split ? col.split : col.wait }));
+    const legend = [{ label: 'Waiting', bg: col.wait }, { label: 'Split', bg: col.split }]
+      .concat(km ? [{ label: 'Text ready', bg: col.voice }] : [{ label: 'Text', bg: col.read }, { label: 'Voice ready', bg: col.voice }]);
+    const pad = (k) => String(Math.min(50, read + 1 + k)).padStart(4, '0');
+    return { pct, eta, stages, tiles, legend, gridLabel: read + ' of 50 pages have text', splitting: t >= 8 && pct < 100, splitDone: pct >= 100,
+      n0: pad(0), n1: pad(1), n2: pad(2), n3: pad(3), ready: km ? read : voice,
+      statusTitle: pct >= 100 ? 'All pages are ready' : t < 8 ? 'Uploading your book' : split < 50 ? 'Splitting into pages' : read < 50 ? 'Reading your pages' : 'Making the voice' };
+  }
+  renderVals() {
+    const s = this.state;
+    const m = this.model(s.t, s.page === 'km');
+    const w = this.list[s.picked];
+    const tabs = [['upload','Upload'],['books','Books']].map(([id, label]) => {
+      const on = s.screen === id || (id === 'upload' && s.screen === 'working') || (id === 'books' && s.screen === 'read');
+      return { label, go: () => this.go(id), bg: on ? '#ffffff' : 'transparent', fg: on ? '#0a1440' : '#ffffff' };
+    });
+    return {
+      ...m, notReady: m.ready < 1, btnOpacity: m.ready < 1 ? 0.45 : 1, openLabel: m.ready < 1 ? 'Waiting for page 1' : 'Open page 1',
+      isUpload: s.screen === 'upload', isWorking: s.screen === 'working', isRead: s.screen === 'read',
+      agreed: s.agreed, warning: s.warning, toggleAgree: () => this.setState({ agreed: !s.agreed, warning: '' }),
+      startUpload: () => this.startUpload(),
+      goCheck: () => this.openBook(s.upBook < 0 ? 0 : s.upBook),
+      isBooks: s.screen === 'books', toBooks: () => this.go('books'), addBook: () => this.go('upload'),
+      bookTitle: this.books[s.book].title, readEn: this.books[s.book].lang === 'en', readKm: this.books[s.book].lang === 'km', kmText: this.books[s.book].text || '',
+      filters: [['all','All'],['en','English'],['km','ខ្មែរ']].map(([id, label]) => ({ label, on: s.filter === id, go: () => this.setState({ filter: id }),
+        bg: s.filter === id ? '#ffffff' : 'rgba(255,255,255,0.10)', fg: s.filter === id ? '#0a1440' : '#ffffff' })),
+      shelf: this.books.map((b, i) => ({ b, i })).filter((x) => s.filter === 'all' || x.b.lang === s.filter).map(({ b, i }) => {
+        const busy = i === s.upBook && m.pct < 100;
+        return { title: b.title, cover: b.cover, canHear: b.lang === 'en', textOnly: b.lang === 'km', busy, pct: m.pct + '%',
+          meta: b.pages + ' pages · ' + b.left + ' h left', readW: b.read + '%',
+          aria: b.title + (b.lang === 'en' ? ', listen' : ', read only') + ', ' + b.pages + ' pages' + (busy ? ', still processing' : ''), open: () => this.openBook(i) };
+      }),
+      isEn: s.page === 'en', isKm: s.page === 'km',
+      enBg: s.page === 'en' ? '#ffffff' : 'rgba(255,255,255,0.10)', enFg: s.page === 'en' ? '#0a1440' : '#ffffff',
+      kmBg: s.page === 'km' ? '#ffffff' : 'rgba(255,255,255,0.10)', kmFg: s.page === 'km' ? '#0a1440' : '#ffffff',
+      showEn: () => this.setState({ page: 'en', text: 'This example is important. Every morning, beautiful birds sing.' }),
+      showKm: () => { this.stop(); this.setState({ page: 'km', playing: false, picked: -1, text: 'សៀវភៅនេះសម្រាប់អ្នកចាប់ផ្ដើមរៀនភាសាអង់គ្លេស។' }); },
+      words: this.list.map((x, i) => ({ t: x.replace(/·/g, ''), sub: this.sub(x), bg: i === s.picked ? '#a9dcff' : 'transparent',
+        pick: () => { this.stop(); this.setState({ picked: i, playing: false }); this.say(x.replace(/·/g, '')); } })),
+      word: w ? w.replace(/[·.,]/g, '') : 'Tap a word', parts: w ? this.sub(w) : '',
+      playPage: () => this.playPage(), playLabel: s.playing ? 'Stop' : 'Play page',
+      slow: s.slow, speedLabel: s.slow ? 'Slow' : 'Normal', toggleSlow: () => this.setState({ slow: !s.slow }), tabs
+    };
+  }
+}
+</script>
+</body>
+</html>
